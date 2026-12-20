@@ -1,0 +1,59 @@
+# Decisões técnicas
+
+## Tomadas no esboço
+
+**D-01 — Domínio puro e motor de comandos.** Toda ação do usuário vira um
+`CountCommand` (Increment, Decrement, Undo, Reset, Pause, Resume, End). O
+`CountingEngine.plan()` valida as regras e devolve um `CommandPlan` (eventos a
+inserir, eventos a apagar, novo status, novo saldo). O repositório aplica o plano
+numa transação. Assim as regras são testáveis sem banco e sem Flutter.
+
+**D-02 — Eventos sempre gravados; o modo auditável muda o desfazer.**
+- Auditável: desfazer cria um evento `UNDO` com `revertsEventId` (RN-03).
+- Não auditável: desfazer apaga fisicamente o evento desfeito.
+Em ambos os modos o saldo é sempre derivável dos eventos (RN-02). O modo é
+fixado na sessão ao iniciar (`Session.auditable`), para não misturar regras.
+
+**D-03 — `seq` por sessão.** Cada evento tem número sequencial único por sessão
+(chave única no banco). Ordena sem depender do relógio e impede duplicidade
+em toques rápidos (cenário "Concorrência" da seção 15).
+
+**D-04 — Saldo em cache na sessão.** `sessions.current_balance` é atualizado na
+mesma transação do evento; o `Ledger` recalcula a partir dos eventos e os testes
+garantem que os dois coincidem.
+
+**D-05 — Zerar registra o saldo anterior** em `amount` do evento `RESET` (RN-05).
+Desfazer um zeramento restaura esse valor.
+
+**D-06 — Saldo negativo bloqueado por padrão.** Decremento que levaria abaixo de
+zero é recusado (`allowNegative = false` no motor). Ver pendência P-01.
+
+**D-07 — CSV:** separador `;`, UTF-8 com BOM, quebra `\r\n`, data/hora local
+`aaaa-MM-dd HH:mm:ss`, coluna de saldo após cada evento e linha final
+`SALDO_FINAL`. Campos que começam com `= + - @` recebem `'` para evitar injeção
+de fórmula em planilhas.
+
+**D-08 — Identificadores:** `applicationId` `br.com.bimatec.contadorfacil`;
+nome do pacote Dart `contador_facil`.
+
+**D-09 — Limite de 30 sessões (grátis) oculta, não apaga.** Sessões antigas
+ficam no banco; ao comprar o Pro, reaparecem. Evita perda de dados.
+
+**D-10 — Estado:** Riverpod só para injeção (`Provider`/`StreamProvider`);
+controle da tela de contagem com `ChangeNotifier` simples. Troca futura não
+afeta o domínio.
+
+**D-11 — Datas em texto ISO-8601** no Drift (`build.yaml`) para manter
+milissegundos no histórico.
+
+## Pendências (decidir antes da etapa 3)
+
+- **P-01** Permitir saldo negativo por contador (útil para "saídas")? Hoje: não.
+- **P-02** Botões de volume: o esboço usa `Focus.onKeyEvent` do Flutter. Validar
+  em aparelho real se o volume do sistema deixa de mudar; se não, implementar
+  canal nativo no `MainActivity` (`dispatchKeyEvent`).
+- **P-03** Confirmação reforçada do zerar: o esboço exige digitar `ZERAR`.
+  Alternativa: manter pressionado 2 s. Testar com usuários no teste interno.
+- **P-04** Sessão pausada aceita desfazer? Hoje: não (só sessão ativa conta).
+- **P-05** Domínio `bimatec.com.br` registrado em nome da BIMA TEC? Requisito para
+  fixar o `applicationId` (imutável após publicação).

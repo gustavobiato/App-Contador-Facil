@@ -1,0 +1,115 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'database.g.dart';
+
+// Esquema v1 (seção 8 da proposta). Gerar com:
+// dart run build_runner build --delete-conflicting-outputs
+
+@DataClassName('CounterGroupRow')
+class CounterGroups extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('CounterRow')
+class Counters extends Table {
+  TextColumn get id => text()();
+  TextColumn get groupId =>
+      text().nullable().references(CounterGroups, #id)();
+  TextColumn get name => text().withLength(min: 1, max: 60)();
+  IntColumn get colorValue => integer()();
+  IntColumn get step => integer().withDefault(const Constant(1))();
+  IntColumn get initialValue => integer().withDefault(const Constant(0))();
+  BoolColumn get auditable => boolean().withDefault(const Constant(true))();
+  BoolColumn get soundEnabled => boolean().withDefault(const Constant(false))();
+  BoolColumn get vibrationEnabled =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('SessionRow')
+class Sessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get counterId =>
+      text().references(Counters, #id, onDelete: KeyAction.cascade)();
+  TextColumn get status => text()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  IntColumn get initialBalance => integer()();
+  IntColumn get currentBalance => integer()();
+  BoolColumn get auditable => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('CountEventRow')
+class CountEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId =>
+      text().references(Sessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get seq => integer()();
+  TextColumn get type => text()();
+  IntColumn get amount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get at => dateTime()();
+  TextColumn get revertsEventId => text().nullable()();
+  TextColumn get note => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  /// D-03: impede eventos duplicados na mesma posição.
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+        {sessionId, seq},
+      ];
+}
+
+/// Configurações (tema, som, volume, tela ativa, consentimentos) em chave/valor.
+@DataClassName('SettingRow')
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+@DriftDatabase(tables: [CounterGroups, Counters, Sessions, CountEvents, Settings])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.executor);
+
+  factory AppDatabase.open() =>
+      AppDatabase(driftDatabase(name: 'contador_facil'));
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+          await customStatement(
+            'CREATE INDEX idx_events_session_seq ON count_events (session_id, seq)',
+          );
+          await customStatement(
+            'CREATE INDEX idx_sessions_counter ON sessions (counter_id, started_at)',
+          );
+        },
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+}
