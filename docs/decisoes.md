@@ -102,6 +102,13 @@ Acessibilidade da contagem: o rótulo falado ("Somar 1") está no próprio botã
 desativado do leitor de tela); o texto dos botões encolhe com fonte grande; o saldo
 é anunciado como região viva.
 
+**D-26 — Campos de texto em diálogos pertencem ao diálogo.** Zerar, apagar tudo e
+nome de grupo descartavam o `TextEditingController` logo depois do `showDialog`,
+enquanto a animação de saída ainda desenhava o campo ("used after being
+disposed", achado pelos testes de tela no CI). Agora `confirmByTyping` e
+`askText` (`lib/features/common/text_dialogs.dart`) guardam o controlador num
+`State`, com teste de regressão.
+
 **D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
 
 **D-19 — Verificação por CI (verde desde `eddcf6b`).** `.github/workflows/ci.yml` gera a pasta `android/`

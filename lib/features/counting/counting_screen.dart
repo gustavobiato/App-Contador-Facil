@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../app/sharing.dart';
 import '../../domain/counting_engine.dart';
 import '../../domain/models.dart';
+import '../common/text_dialogs.dart';
 import '../history/history_screen.dart';
 import 'counting_controller.dart';
 
@@ -207,47 +208,14 @@ class _CountingScreenState extends ConsumerState<CountingScreen> {
   }
 
   /// RF-08: confirmação reforçada — exige digitar ZERAR (P-03).
-  Future<bool> _confirmReset() async {
-    final text = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Zerar contagem?'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Saldo atual: ${c.balance}. O valor anterior fica registrado '
-                  'e pode ser desfeito.'),
-              const SizedBox(height: 12),
-              TextField(
-                controller: text,
-                autofocus: true,
-                textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(labelText: 'Digite ZERAR'),
-                onChanged: (_) => setLocal(() {}),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: text.text.trim().toUpperCase() == 'ZERAR'
-                  ? () => Navigator.pop(ctx, true)
-                  : null,
-              child: const Text('Zerar'),
-            ),
-          ],
-        ),
-      ),
-    );
-    text.dispose();
-    return ok ?? false;
-  }
+  Future<bool> _confirmReset() => confirmByTyping(
+        context,
+        title: 'Zerar contagem?',
+        body: 'Saldo atual: ${c.balance}. O valor anterior fica registrado '
+            'e pode ser desfeito.',
+        word: 'ZERAR',
+        confirmLabel: 'Zerar',
+      );
 
   Future<bool> _confirm(String title, String body) async {
     final ok = await showDialog<bool>(

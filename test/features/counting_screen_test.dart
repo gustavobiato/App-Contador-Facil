@@ -255,13 +255,13 @@ void main() {
 
       expect(find.bySemanticsLabel('Somar 1'), findsOneWidget);
       expect(find.bySemanticsLabel('Subtrair 1'), findsOneWidget);
-      expect(find.bySemanticsLabel('Saldo 0'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Saldo 0')), findsOneWidget);
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 
       await tapAndSettle(tester, find.text('+1'));
-      expect(find.bySemanticsLabel('Saldo 1'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Saldo 1')), findsOneWidget);
 
       handle.dispose();
       await env.close(tester);

@@ -10,6 +10,7 @@ import '../../domain/backup_codec.dart';
 import '../../domain/ad_policy.dart';
 import '../../domain/csv_exporter.dart';
 import '../ads/ad_slot.dart';
+import '../common/text_dialogs.dart';
 import '../privacy/privacy_screen.dart';
 import '../pro/pro_screen.dart';
 import 'archived_counters_screen.dart';
@@ -157,50 +158,17 @@ class SettingsScreen extends ConsumerWidget {
   /// reforçada, como no zerar: é preciso digitar APAGAR.
   Future<void> _wipe(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
-    final text = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Apagar todos os dados?'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Contadores, grupos, sessões e histórico serão '
-                  'apagados deste aparelho. Esta ação é permanente. '
-                  'Faça um backup antes, se quiser guardar algo.'),
-              const SizedBox(height: 12),
-              TextField(
-                controller: text,
-                autofocus: true,
-                textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(labelText: 'Digite APAGAR'),
-                onChanged: (_) => setLocal(() {}),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(ctx).colorScheme.error,
-                foregroundColor: Theme.of(ctx).colorScheme.onError,
-              ),
-              onPressed: text.text.trim().toUpperCase() == 'APAGAR'
-                  ? () => Navigator.pop(ctx, true)
-                  : null,
-              child: const Text('Apagar tudo'),
-            ),
-          ],
-        ),
-      ),
+    final ok = await confirmByTyping(
+      context,
+      title: 'Apagar todos os dados?',
+      body: 'Contadores, grupos, sessões e histórico serão apagados deste '
+          'aparelho. Esta ação é permanente. Faça um backup antes, se quiser '
+          'guardar algo.',
+      word: 'APAGAR',
+      confirmLabel: 'Apagar tudo',
+      destructive: true,
     );
-    text.dispose();
-    if (ok != true) return;
+    if (!ok) return;
     await ref.read(repositoryProvider).deleteAllData();
     messenger.showSnackBar(
       const SnackBar(content: Text('Todos os dados foram apagados.')),
