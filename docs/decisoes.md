@@ -88,6 +88,12 @@ Sem backend: a confirmação é aceita no aparelho (D-16). **Ainda não coberto:
 reembolso/estorno (o Pro local não é revogado automaticamente; restaurar compra
 é a verificação) e testes de ponta a ponta, que exigem o Play Console.
 
+**D-24 — Cores do tema (Pro).** `ThemeAccent` (8 cores) em `AppSettings`; só a
+verde-água é grátis. A cor usada é `accent.forPlan(isPro)`, então reembolso ou
+falta de Pro volta à grátis sem apagar a escolha. Escolha em Configurações → Cor
+do tema; quem não é Pro vê cadeado e cai na tela Pro. Não altera as cores dos
+contadores (RF-01), que são livres.
+
 **D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
 
 **D-19 — Verificação por CI (verde desde `eddcf6b`).** `.github/workflows/ci.yml` gera a pasta `android/`
@@ -130,12 +136,14 @@ registra só o tipo do erro, nunca nomes ou valores (CLAUDE.md).
   (nome/razão social e CNPJ, data, trechos de anúncio e diagnóstico). O e-mail
   de contato já está preenchido.
 - **P-08** *(resolvida)* `DropdownButtonFormField` já usa `initialValue`.
-- **P-09** O Drift gerou `sessions` e `count_events` **sem** `REFERENCES`
-  (confirmado pelo DDL no CI): não há chaves estrangeiras nem cascata no banco.
-  Mitigação: `deleteCounter` apaga eventos, sessões e contador numa transação
-  (RN-08), `deleteGroup` e `replaceAll` já eram explícitos. Corrigir a geração
-  das chaves antes do lançamento (hoje não há aparelho com dados, então mudar o
-  esquema v1 não exige migração) e então testar a cascata de verdade.
+- **P-09** *(corrigida, a confirmar no CI)* O Drift não gerou `REFERENCES` com
+  `references()` (DDL conferido no CI). As chaves agora são `customConstraints`
+  de tabela: `sessions → counters` e `count_events → sessions` com cascata,
+  `counters.group_id → counter_groups` com `SET NULL`. Um teste confere o
+  `PRAGMA foreign_key_list`, a recusa de sessão órfã e a cascata por SQL puro.
+  As exclusões explícitas do repositório continuam como segunda proteção.
+  Instalação que já tenha o banco antigo não ganha as chaves (esquema v1 não
+  mudou de versão); sem lançamento, basta desinstalar e reinstalar o APK de teste.
 - **P-10** 14 avisos `flutter/material.dart` obsoleto → pacote `material_ui`
   (Flutter 3.47+). Só informativo; migrar quando o pacote estabilizar.
 - **P-11** Plugins `package_info_plus`, `share_plus` e `wakelock_plus` ainda aplicam

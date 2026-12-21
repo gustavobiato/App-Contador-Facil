@@ -41,7 +41,7 @@
 | Sessões no histórico | últimas 30 | ilimitado |
 | CSV e backup | sim | sim |
 | Anúncios | só fora da sessão | nenhum |
-| Temas | claro/escuro | cores adicionais |
+| Temas | claro/escuro | cores adicionais (8 cores de destaque; `ThemeAccent`, Configurações) |
 
 Produto de compra: `contador_facil_pro_lifetime` (R$ 9,90 sugerido).
 

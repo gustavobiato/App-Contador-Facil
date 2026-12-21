@@ -139,4 +139,36 @@ void main() {
     expect(PlanLimits.free.maxActiveCounters, 5);
     expect(PlanLimits.free.maxVisibleSessions, 30);
   });
+
+  group('Cores do tema (Pro)', () {
+    test('só a cor padrão é grátis', () {
+      expect(ThemeAccent.values.where((a) => a.isFree), [ThemeAccent.teal]);
+      expect(ThemeAccent.free.argb, 0xFF00897B);
+    });
+
+    test('sem Pro a escolha vira a cor grátis; com Pro vale', () {
+      expect(ThemeAccent.purple.forPlan(isPro: false), ThemeAccent.teal);
+      expect(ThemeAccent.purple.forPlan(isPro: true), ThemeAccent.purple);
+      expect(ThemeAccent.teal.forPlan(isPro: false), ThemeAccent.teal);
+    });
+
+    test('a escolha sobrevive a ida e volta e a reembolso', () {
+      final s = const AppSettings().copyWith(accent: ThemeAccent.orange);
+      final back = AppSettings.fromMap(s.toMap());
+      expect(back.accent, ThemeAccent.orange);
+      // Voltar a Grátis não apaga a escolha: só deixa de valer.
+      expect(back.accent.forPlan(isPro: false), ThemeAccent.teal);
+    });
+
+    test('valor guardado desconhecido ou ausente volta ao padrão', () {
+      expect(AppSettings.fromMap({'accent': 'neon'}).accent, ThemeAccent.free);
+      expect(AppSettings.fromMap(const {}).accent, ThemeAccent.free);
+    });
+
+    test('cores têm nomes e valores distintos', () {
+      final values = ThemeAccent.values;
+      expect(values.map((a) => a.argb).toSet(), hasLength(values.length));
+      expect(values.map((a) => a.label).toSet(), hasLength(values.length));
+    });
+  });
 }

@@ -9,12 +9,14 @@ import 'providers.dart';
 class ContadorFacilApp extends ConsumerWidget {
   const ContadorFacilApp({super.key});
 
-  static const _seed = Color(0xFF00897B);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(proSyncProvider);
-    final theme = ref.watch(currentSettingsProvider).theme;
+    final settings = ref.watch(currentSettingsProvider);
+    final theme = settings.theme;
+    final seed = Color(
+      settings.accent.forPlan(isPro: ref.watch(isProProvider)).argb,
+    );
     return MaterialApp(
       title: 'Contador Fácil',
       debugShowCheckedModeBanner: false,
@@ -24,12 +26,12 @@ class ContadorFacilApp extends ConsumerWidget {
         ThemePreference.dark => ThemeMode.dark,
       },
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: _seed),
+        colorScheme: ColorScheme.fromSeed(seedColor: seed),
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: _seed,
+          seedColor: seed,
           brightness: Brightness.dark,
         ),
         useMaterial3: true,

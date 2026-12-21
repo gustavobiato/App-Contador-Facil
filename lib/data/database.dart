@@ -22,8 +22,7 @@ class CounterGroups extends Table {
 @DataClassName('CounterRow')
 class Counters extends Table {
   TextColumn get id => text()();
-  TextColumn get groupId =>
-      text().nullable().references(CounterGroups, #id)();
+  TextColumn get groupId => text().nullable()();
   TextColumn get name => text().withLength(min: 1, max: 60)();
   IntColumn get colorValue => integer()();
   IntColumn get step => integer().withDefault(const Constant(1))();
@@ -38,13 +37,18 @@ class Counters extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  // P-09: `references()` não gerou o SQL de chave estrangeira; declaradas aqui.
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (group_id) REFERENCES counter_groups (id) ON DELETE SET NULL',
+      ];
 }
 
 @DataClassName('SessionRow')
 class Sessions extends Table {
   TextColumn get id => text()();
-  TextColumn get counterId =>
-      text().references(Counters, #id, onDelete: KeyAction.cascade)();
+  TextColumn get counterId => text()();
   TextColumn get status => text()();
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get endedAt => dateTime().nullable()();
@@ -54,13 +58,17 @@ class Sessions extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (counter_id) REFERENCES counters (id) ON DELETE CASCADE',
+      ];
 }
 
 @DataClassName('CountEventRow')
 class CountEvents extends Table {
   TextColumn get id => text()();
-  TextColumn get sessionId =>
-      text().references(Sessions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get sessionId => text()();
   IntColumn get seq => integer()();
   TextColumn get type => text()();
   IntColumn get amount => integer().withDefault(const Constant(0))();
@@ -70,6 +78,11 @@ class CountEvents extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (session_id) REFERENCES sessions (id) ON DELETE CASCADE',
+      ];
 
   /// D-03: impede eventos duplicados na mesma posição.
   @override

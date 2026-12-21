@@ -62,6 +62,15 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const _Section('Cor do tema'),
+          _AccentPicker(
+            selected: s.accent.forPlan(isPro: ref.watch(isProProvider)),
+            isPro: ref.watch(isProProvider),
+            onPick: (a) => save(s.copyWith(accent: a)),
+            onLocked: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const ProScreen(),
+            )),
+          ),
           const _Section('Contagem'),
           SwitchListTile(
             title: const Text('Botões de volume'),
@@ -271,4 +280,66 @@ class _Section extends StatelessWidget {
               ?.copyWith(color: Theme.of(context).colorScheme.primary),
         ),
       );
+}
+
+/// Escolha da cor de destaque. Só a cor grátis é livre; as outras abrem a
+/// tela Pro para quem ainda não comprou.
+class _AccentPicker extends StatelessWidget {
+  const _AccentPicker({
+    required this.selected,
+    required this.isPro,
+    required this.onPick,
+    required this.onLocked,
+  });
+
+  final ThemeAccent selected;
+  final bool isPro;
+  final ValueChanged<ThemeAccent> onPick;
+  final VoidCallback onLocked;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          for (final a in ThemeAccent.values)
+            Semantics(
+              button: true,
+              selected: a == selected,
+              label: a.isFree || isPro
+                  ? a.label
+                  : '${a.label}, exclusiva do Pro',
+              child: InkResponse(
+                radius: 28,
+                onTap: a.isFree || isPro ? () => onPick(a) : onLocked,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Color(a.argb),
+                    shape: BoxShape.circle,
+                    border: a == selected
+                        ? Border.all(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            width: 3,
+                          )
+                        : null,
+                  ),
+                  child: Icon(
+                    a == selected
+                        ? Icons.check
+                        : (a.isFree || isPro ? null : Icons.lock_outline),
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

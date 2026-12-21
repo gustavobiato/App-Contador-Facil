@@ -125,6 +125,31 @@ void main() {
     expect(Ledger.balance(0, stored), 10000);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  test('o banco tem chaves estrangeiras e a cascata funciona sozinha (P-09)',
+      () async {
+    final (s, _) = await repo.openOrStart(counter, engine);
+    for (final table in ['sessions', 'count_events', 'counters']) {
+      final fks =
+          await db.customSelect("PRAGMA foreign_key_list('$table')").get();
+      expect(fks, isNotEmpty, reason: '$table sem chave estrangeira');
+    }
+
+    // Sessão órfã é recusada pelo banco.
+    await expectLater(
+      db.customStatement(
+        "INSERT INTO sessions (id, counter_id, status, started_at, "
+        "initial_balance, current_balance, auditable) "
+        "VALUES ('x', 'nao-existe', 'active', '2026-12-20T00:00:00', 0, 0, 1)",
+      ),
+      throwsA(anything),
+    );
+
+    // Apagar direto no SQL (sem o código do repositório) leva tudo junto.
+    await db.customStatement("DELETE FROM counters WHERE id = 'c1'");
+    expect(await repo.events(s.id), isEmpty);
+    expect(await db.select(db.sessions).get(), isEmpty);
+  });
+
   test('excluir grupo não apaga contadores: voltam para sem grupo (RF-10)',
       () async {
     final now = DateTime(2026, 12, 20);
