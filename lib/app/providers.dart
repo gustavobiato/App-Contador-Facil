@@ -12,6 +12,7 @@ import '../domain/counting_engine.dart';
 import '../domain/models.dart';
 import '../domain/plan_limits.dart';
 import '../domain/purchase_state.dart';
+import 'platform_services.dart';
 
 // D-10: Riverpod só para injeção de dependências.
 
@@ -32,6 +33,12 @@ final engineProvider = Provider<CountingEngine>(
 );
 
 final idGeneratorProvider = Provider<String Function()>((ref) => _uuid.v4);
+
+final screenAwakeProvider =
+    Provider<ScreenAwake>((ref) => const WakelockScreenAwake());
+
+final backupPickerProvider =
+    Provider<BackupFilePicker>((ref) => pickBackupFileFromDevice);
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(ref.watch(databaseProvider)),

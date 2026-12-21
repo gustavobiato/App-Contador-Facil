@@ -94,6 +94,14 @@ falta de Pro volta à grátis sem apagar a escolha. Escolha em Configurações �
 do tema; quem não é Pro vê cadeado e cai na tela Pro. Não altera as cores dos
 contadores (RF-01), que são livres.
 
+**D-25 — Plugins atrás de provedores.** Tela ligada (`ScreenAwake`) e seletor de
+backup (`BackupFilePicker`) ficam em `lib/app/platform_services.dart`; os testes
+de tela trocam por versões falsas e usam banco real em memória (`runAsync`).
+Acessibilidade da contagem: o rótulo falado ("Somar 1") está no próprio botão
+(antes um `Semantics` com `excludeSemantics` escondia a ação de toque e o estado
+desativado do leitor de tela); o texto dos botões encolhe com fonte grande; o saldo
+é anunciado como região viva.
+
 **D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
 
 **D-19 — Verificação por CI (verde desde `eddcf6b`).** `.github/workflows/ci.yml` gera a pasta `android/`

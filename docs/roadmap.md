@@ -21,7 +21,7 @@
 - [ ] `flutter create` + ajustar `applicationId` (README e [`docs/publicacao-android.md`](publicacao-android.md))
 - [ ] Validar botões de volume em aparelho real (P-02)
 - [ ] Teste manual: fechar o app logo após um toque e reabrir (RN-07)
-- [ ] Testes de widget das telas críticas (contagem, zerar, restaurar) — exigem simular o plugin de tela ligada
+- [x] Testes de widget: contagem, zerar, pausa, encerrar, volume, tela ligada, acessibilidade (alvo de toque, rótulos, fonte 200%), restaurar e apagar tudo — plugins isolados em `lib/app/platform_services.dart`
 - [x] Billing com `in_app_purchase` escrito (D-23)
 - [ ] Criar o produto `contador_facil_pro_lifetime` no Play Console, cadastrar conta de teste de licença e testar compra, cancelamento, pendente e restauração numa faixa interna
 - [ ] AdMob + consentimento UMP, só depois do teste fechado inicial; ids em arquivo fora do Git

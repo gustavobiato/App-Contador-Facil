@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../app/platform_services.dart';
 import '../../app/providers.dart';
 import '../../app/sharing.dart';
 import '../../domain/counting_engine.dart';
@@ -21,6 +21,7 @@ class CountingScreen extends ConsumerStatefulWidget {
 
 class _CountingScreenState extends ConsumerState<CountingScreen> {
   late final CountingController c;
+  late final ScreenAwake _awake;
   final _focus = FocusNode();
 
   @override
@@ -32,14 +33,15 @@ class _CountingScreenState extends ConsumerState<CountingScreen> {
       engine: ref.read(engineProvider),
     )..addListener(_onChange);
     c.load();
+    _awake = ref.read(screenAwakeProvider);
     if (ref.read(currentSettingsProvider).keepScreenOn) {
-      WakelockPlus.enable(); // RF-09
+      _awake.enable(); // RF-09
     }
   }
 
   @override
   void dispose() {
-    WakelockPlus.disable();
+    _awake.disable();
     c
       ..removeListener(_onChange)
       ..dispose();
@@ -135,6 +137,7 @@ class _CountingScreenState extends ConsumerState<CountingScreen> {
                         child: Semantics(
                           liveRegion: true,
                           label: 'Saldo ${c.balance}',
+                          excludeSemantics: true,
                           child: FittedBox(
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -340,7 +343,10 @@ class _Controls extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: enabled ? onUndo : null,
                   icon: const Icon(Icons.undo),
-                  label: const Text('Desfazer'),
+                  label: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('Desfazer'),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -348,7 +354,10 @@ class _Controls extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onPauseResume,
                   icon: Icon(paused ? Icons.play_arrow : Icons.pause),
-                  label: Text(paused ? 'Retomar' : 'Pausar'),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(paused ? 'Retomar' : 'Pausar'),
+                  ),
                 ),
               ),
             ],
@@ -408,16 +417,17 @@ class _BigButton extends StatelessWidget {
         TextStyle(fontSize: 40, fontWeight: FontWeight.w700),
       ),
     );
-    final text = Text(label);
-    return Semantics(
-      button: true,
-      label: semantics,
-      excludeSemantics: true,
-      child: SizedBox.expand(
-        child: tonal
-            ? FilledButton.tonal(onPressed: onPressed, style: style, child: text)
-            : FilledButton(onPressed: onPressed, style: style, child: text),
-      ),
+    // O rótulo falado vai no próprio texto do botão: assim o leitor de tela
+    // mantém a ação de toque e o estado (ativo/desativado). O texto encolhe
+    // para caber com fonte grande do sistema.
+    final text = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(label, semanticsLabel: semantics),
+    );
+    return SizedBox.expand(
+      child: tonal
+          ? FilledButton.tonal(onPressed: onPressed, style: style, child: text)
+          : FilledButton(onPressed: onPressed, style: style, child: text),
     );
   }
 }

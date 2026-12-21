@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -211,12 +210,7 @@ class SettingsScreen extends ConsumerWidget {
   /// RF-12: valida o arquivo inteiro e mostra o conteúdo antes de substituir.
   Future<void> _restore(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
-    final picked = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
-      withData: true,
-    );
-    final bytes = picked?.files.single.bytes;
+    final bytes = await ref.read(backupPickerProvider)();
     if (bytes == null) return;
 
     final (BackupManifest, BackupData) decoded;
