@@ -6,7 +6,7 @@ RASCUNHO PARA REVISÃO JURÍDICA. Os trechos marcados com [CONFIRMAR] precisam s
 
 ## Quem somos
 
-O Contador Fácil: Histórico é desenvolvido por BiaTec [CONFIRMAR: razão social e CNPJ, se houver]. Contato para dúvidas sobre privacidade: gustavobiato@gmail.com.
+O Contador Fácil: Histórico é desenvolvido por LGCBTec [CONFIRMAR: razão social e CNPJ, se houver]. Contato para dúvidas sobre privacidade: gustavobiato@gmail.com.
 
 ## Resumo
 

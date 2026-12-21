@@ -33,8 +33,8 @@ zero é recusado (`allowNegative = false` no motor). Ver pendência P-01.
 `SALDO_FINAL`. Campos que começam com `= + - @` recebem `'` para evitar injeção
 de fórmula em planilhas.
 
-**D-08 — Identificadores:** marca **BiaTec**, contato `gustavobiato@gmail.com`.
-`applicationId` **`br.com.biatec.contador_facil`** (`flutter create --org br.com.biatec`;
+**D-08 — Identificadores:** marca **LGCBTec**, contato `gustavobiato@gmail.com`.
+`applicationId` **`br.com.lgcbtec.contador_facil`** (`flutter create --org br.com.lgcbtec`;
 o prefixo não precisa ser um domínio registrado, só único na Play Store).
 Nome do pacote Dart `contador_facil`. **Imutável depois da primeira publicação.**
 
@@ -120,9 +120,9 @@ registra só o tipo do erro, nunca nomes ou valores (CLAUDE.md).
 - **P-03** Confirmação reforçada do zerar: o esboço exige digitar `ZERAR`.
   Alternativa: manter pressionado 2 s. Testar com usuários no teste interno.
 - **P-04** Sessão pausada aceita desfazer? Hoje: não (só sessão ativa conta).
-- **P-05** *(decidida, confirmar)* Marca BiaTec → `br.com.biatec.contador_facil` (D-08).
+- **P-05** *(decidida, confirmar)* Marca LGCBTec → `br.com.lgcbtec.contador_facil` (D-08).
   Confirmar antes do primeiro envio ao Play Console: nome do editor na conta (aparece
-  na ficha da loja), se o produto sai como "BiaTec" ou continua "BIMA TEC", e que
+  na ficha da loja), se o produto sai como "LGCBTec" ou continua "BIMA TEC", e que
   não há marca ou app homônimo. Afeta a ficha e a política de privacidade.
 - **P-06** Confirmar o preço do Pro (R$ 9,90 é sugestão) antes de criar o produto.
 - **P-07** Política de privacidade (seção 14): a tela e o rascunho existem

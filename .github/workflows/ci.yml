@@ -40,7 +40,7 @@ jobs:
       - name: Gerar a plataforma Android
         run: |
           if [ ! -d android ]; then
-            flutter create --platforms=android --org br.com.biatec \
+            flutter create --platforms=android --org br.com.lgcbtec \
               --project-name contador_facil /tmp/scaffold
             cp -r /tmp/scaffold/android ./android
           fi
