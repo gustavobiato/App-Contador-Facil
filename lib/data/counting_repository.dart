@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../domain/backup_codec.dart';
 import '../domain/counting_engine.dart';
 import '../domain/models.dart';
 import 'database.dart';
@@ -26,6 +27,13 @@ class CountingRepository {
     return q.watch().map((rows) => rows.map(_counter).toList());
   }
 
+  Stream<List<Counter>> watchArchivedCounters() {
+    final q = db.select(db.counters)
+      ..where((c) => c.archived.equals(true))
+      ..orderBy([(c) => OrderingTerm.asc(c.name)]);
+    return q.watch().map((rows) => rows.map(_counter).toList());
+  }
+
   Future<int> countActiveCounters() async {
     final count = db.counters.id.count();
     final q = db.selectOnly(db.counters)
@@ -35,20 +43,10 @@ class CountingRepository {
   }
 
   Future<void> upsertCounter(Counter c) =>
-      db.into(db.counters).insertOnConflictUpdate(CountersCompanion.insert(
-            id: c.id,
-            groupId: Value(c.groupId),
-            name: c.name,
-            colorValue: c.colorValue,
-            step: Value(c.step),
-            initialValue: Value(c.initialValue),
-            auditable: Value(c.auditable),
-            soundEnabled: Value(c.soundEnabled),
-            vibrationEnabled: Value(c.vibrationEnabled),
-            archived: Value(c.archived),
-            createdAt: c.createdAt,
-            updatedAt: c.updatedAt,
-          ));
+      db.into(db.counters).insertOnConflictUpdate(_counterCompanion(c));
+
+  Future<Counter> counter(String id) async => _counter(
+      await (db.select(db.counters)..where((c) => c.id.equals(id))).getSingle());
 
   /// RN-08: a interface confirma antes; aqui só apaga (cascata nas sessões).
   Future<void> deleteCounter(String counterId) =>
@@ -61,7 +59,22 @@ class CountingRepository {
     return (await q.getSingleOrNull()) != null;
   }
 
+  Future<void> setArchived(Counter c, {required bool archived}) =>
+      upsertCounter(c.copyWith(archived: archived, updatedAt: DateTime.now()));
+
   // ---------- Sessões (RF-06) ----------
+
+  /// Sessões do contador, da mais recente para a mais antiga.
+  Stream<List<Session>> watchSessions(String counterId) {
+    final q = db.select(db.sessions)
+      ..where((s) => s.counterId.equals(counterId))
+      ..orderBy([(s) => OrderingTerm.desc(s.startedAt)]);
+    return q.watch().map((rows) => rows.map(_session).toList());
+  }
+
+  Future<Session> session(String sessionId) async => _session(
+      await (db.select(db.sessions)..where((s) => s.id.equals(sessionId)))
+          .getSingle());
 
   Future<Session?> openSession(String counterId) async {
     final q = db.select(db.sessions)
@@ -122,7 +135,59 @@ class CountingRepository {
     });
   }
 
+  // ---------- Backup (RF-12) ----------
+
+  Future<BackupData> exportAll() => db.transaction(() async {
+        final groups = await db.select(db.counterGroups).get();
+        final counters = await db.select(db.counters).get();
+        final sessions = await db.select(db.sessions).get();
+        final events = await (db.select(db.countEvents)
+              ..orderBy([
+                (e) => OrderingTerm.asc(e.sessionId),
+                (e) => OrderingTerm.asc(e.seq),
+              ]))
+            .get();
+        return BackupData(
+          groups: groups.map(_group).toList(),
+          counters: counters.map(_counter).toList(),
+          sessions: sessions.map(_session).toList(),
+          events: events.map(_event).toList(),
+        );
+      });
+
+  /// Substitui toda a base pelos dados já validados por [BackupCodec.decode].
+  /// Tudo numa transação: se algo falhar, a base anterior fica intacta.
+  Future<void> replaceAll(BackupData d) => db.transaction(() async {
+        await db.delete(db.countEvents).go();
+        await db.delete(db.sessions).go();
+        await db.delete(db.counters).go();
+        await db.delete(db.counterGroups).go();
+        await db.batch((b) {
+          b.insertAll(db.counterGroups, d.groups.map(_groupCompanion));
+          b.insertAll(db.counters, d.counters.map(_counterCompanion));
+          b.insertAll(db.sessions, d.sessions.map(_sessionCompanion));
+          b.insertAll(db.countEvents, d.events.map(_eventCompanion));
+        });
+      });
+
   // ---------- Mapeamento ----------
+
+  CounterGroup _group(CounterGroupRow r) => CounterGroup(
+        id: r.id,
+        name: r.name,
+        sortOrder: r.sortOrder,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
+      );
+
+  CounterGroupsCompanion _groupCompanion(CounterGroup g) =>
+      CounterGroupsCompanion.insert(
+        id: g.id,
+        name: g.name,
+        sortOrder: Value(g.sortOrder),
+        createdAt: g.createdAt,
+        updatedAt: g.updatedAt,
+      );
 
   Counter _counter(CounterRow r) => Counter(
         id: r.id,
@@ -159,6 +224,21 @@ class CountingRepository {
         at: r.at,
         revertsEventId: r.revertsEventId,
         note: r.note,
+      );
+
+  CountersCompanion _counterCompanion(Counter c) => CountersCompanion.insert(
+        id: c.id,
+        groupId: Value(c.groupId),
+        name: c.name,
+        colorValue: c.colorValue,
+        step: Value(c.step),
+        initialValue: Value(c.initialValue),
+        auditable: Value(c.auditable),
+        soundEnabled: Value(c.soundEnabled),
+        vibrationEnabled: Value(c.vibrationEnabled),
+        archived: Value(c.archived),
+        createdAt: c.createdAt,
+        updatedAt: c.updatedAt,
       );
 
   SessionsCompanion _sessionCompanion(Session s) => SessionsCompanion.insert(

@@ -1,16 +1,15 @@
-import 'dart:convert';
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../app/providers.dart';
+import '../../app/sharing.dart';
 import '../../domain/counting_engine.dart';
-import '../../domain/csv_exporter.dart';
 import '../../domain/models.dart';
+import '../history/history_screen.dart';
 import 'counting_controller.dart';
 
 /// Tela de contagem. Proibido qualquer anúncio aqui (RN-10).
@@ -35,7 +34,9 @@ class _CountingScreenState extends ConsumerState<CountingScreen> {
       engine: ref.read(engineProvider),
     )..addListener(_onChange);
     c.load();
-    WakelockPlus.enable(); // RF-09 (preferência por contador: etapa 3)
+    if (ref.read(currentSettingsProvider).keepScreenOn) {
+      WakelockPlus.enable(); // RF-09
+    }
   }
 
   @override
@@ -74,7 +75,9 @@ class _CountingScreenState extends ConsumerState<CountingScreen> {
   /// RF-04 (a validar em aparelho, P-02): consome as teclas de volume só com
   /// sessão ativa e tela desbloqueada; fora disso o volume funciona normal.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (!c.isActive || c.locked) return KeyEventResult.ignored;
+    if (!c.isActive || c.locked || !ref.read(currentSettingsProvider).volumeKeys) {
+      return KeyEventResult.ignored;
+    }
     final key = event.logicalKey;
     final isVolume = key == LogicalKeyboardKey.audioVolumeUp ||
         key == LogicalKeyboardKey.audioVolumeDown;
@@ -113,6 +116,7 @@ class _CountingScreenState extends ConsumerState<CountingScreen> {
                   child: const Text('Zerar…'),
                 ),
                 const PopupMenuItem(value: 'csv', child: Text('Exportar CSV')),
+                const PopupMenuItem(value: 'history', child: Text('Histórico')),
                 PopupMenuItem(
                   value: 'end',
                   enabled: !c.isEnded,
@@ -187,30 +191,18 @@ class _CountingScreenState extends ConsumerState<CountingScreen> {
           await c.send(const EndSession());
         }
       case 'csv':
-        await _exportCsv();
+        final session = c.session;
+        if (session == null) return;
+        await Sharing.shareSessionCsv(
+          counter: widget.counter,
+          session: session,
+          events: c.events,
+        );
+      case 'history':
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => HistoryScreen(counter: widget.counter),
+        ));
     }
-  }
-
-  Future<void> _exportCsv() async {
-    final session = c.session;
-    if (session == null) return;
-    final csv = CsvExporter.exportSession(
-      counter: widget.counter,
-      session: session,
-      events: c.events,
-      exportedAt: DateTime.now(),
-    );
-    final safeName = widget.counter.name.replaceAll(RegExp(r'[^\w\- ]'), '_');
-    await Share.shareXFiles(
-      [
-        XFile.fromData(
-          utf8.encode(csv),
-          mimeType: 'text/csv',
-          name: '$safeName.csv',
-        ),
-      ],
-      subject: 'Contagem ${widget.counter.name}',
-    );
   }
 
   /// RF-08: confirmação reforçada — exige digitar ZERAR (P-03).

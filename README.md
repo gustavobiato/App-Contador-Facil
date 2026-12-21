@@ -11,8 +11,10 @@ confiável, desfazer e exportação CSV, **sem anúncios durante a sessão ativa
 
 ## Estado atual
 
-Esboço inicial (etapas 1 e 2 do roadmap): domínio completo e testado por unidade,
-esquema do banco (Drift) e telas iniciais (Início e Contagem).
+Esboço das etapas 1 a 4 do roadmap: domínio com testes, banco Drift com teste
+de integração, telas de Início, Contagem, Histórico, Resumo da sessão e
+Configurações (tema, volume, tela ativa, backup e restauração).
+**O código ainda não foi compilado** — rode `flutter analyze` e `flutter test`.
 Ver [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Primeiros passos
@@ -28,6 +30,8 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 
 # 3. Testes e execução
+# (os testes de test/data usam SQLite do sistema; no Windows, coloque
+#  sqlite3.dll no PATH ou rode só `flutter test test/domain`)
 flutter test
 flutter run
 ```
@@ -41,9 +45,10 @@ Depois do passo 1, ajuste o `applicationId` em `android/app/build.gradle(.kts)` 
 lib/
   domain/      regras puras (sem Flutter): modelos, ledger, motor de comandos, CSV, limites
   data/        banco SQLite (Drift) e repositório
-  features/    telas por funcionalidade (home, counting)
+  features/    telas: home, counter_form, counting, history, settings
   app/         MaterialApp, tema, injeção de dependências
-test/domain/   testes unitários das regras (RN-01 a RN-09)
+test/domain/   testes unitários das regras (RN-01 a RN-09), resumo e backup
+test/data/     integração com SQLite em memória
 docs/          escopo do MVP, decisões técnicas, roadmap
 ```
 

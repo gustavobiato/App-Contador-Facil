@@ -4,18 +4,18 @@
 
 | ID | Requisito | Aceite | Onde |
 |----|-----------|--------|------|
-| RF-01 | Criar, editar, arquivar e excluir contadores | Nome obrigatório | `data/counting_repository.dart`, `features/home` |
+| RF-01 | Criar, editar, arquivar e excluir contadores | Nome obrigatório | `features/counter_form`, `features/home`, `features/settings/archived_counters_screen.dart` |
 | RF-02 | Somar/subtrair pela tela | Um evento por toque | `CountingEngine`, `features/counting` |
 | RF-03 | Incremento configurável (1, 2, 5, 10…) | Vale também para volume | `Counter.step` |
 | RF-04 | Botões de volume somam/subtraem na sessão ativa | Não altera volume do aparelho | `features/counting` (a validar) |
 | RF-05 | Desfazer última alteração | Registra correção no modo auditável | `Ledger.undoTarget`, `CountingEngine` |
 | RF-06 | Iniciar, pausar, retomar, encerrar sessão | Encerrada = só consulta | `CountingEngine` |
-| RF-07 | Histórico com data, hora, tipo e valor | Saldo = eventos válidos | `Ledger` |
+| RF-07 | Histórico com data, hora, tipo e valor | Saldo = eventos válidos | `Ledger`, `SessionSummary`, `features/history` |
 | RF-08 | Zerar com confirmação reforçada | Nunca por toque único | `features/counting` |
-| RF-09 | Som, vibração, tela ativa | Persistentes | etapa 3 |
+| RF-09 | Som, vibração, tela ativa | Persistentes | `Counter` (som/vibração), `AppSettings` (tela ativa, volume) |
 | RF-10 | Grupos e múltiplos contadores | Sem perder sessão atual | etapa 3 |
 | RF-11 | Exportar sessão em CSV | Cabeçalho, eventos, horário, saldo final | `CsvExporter` |
-| RF-12 | Backup/restauração local | Validar antes de substituir | etapa 4 |
+| RF-12 | Backup/restauração local | Validar antes de substituir | `BackupCodec`, `features/settings` |
 | RF-13 | 100% offline | Internet só p/ anúncio, compra, diagnóstico | — |
 
 ## Regras de negócio

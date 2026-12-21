@@ -46,6 +46,18 @@ afeta o domínio.
 **D-11 — Datas em texto ISO-8601** no Drift (`build.yaml`) para manter
 milissegundos no histórico.
 
+**D-12 — Backup em JSON único** com `manifest` (formato, versão do esquema,
+versão do app, data, contagens, SHA-256 de `data`). A restauração valida
+formato, versão, checksum, contagens, referências, `seq` duplicado e saldo de
+cada sessão antes de mostrar a confirmação; a troca da base é uma transação.
+
+**D-13 — Som, vibração e incremento são por contador; tela ativa e botões de
+volume são globais** (Configurações). Modo auditável e valor inicial alterados
+valem a partir da próxima sessão.
+
+**D-14 — Arquivar não apaga**: o contador sai da Início, não conta no limite de
+5 e pode ser reativado em Configurações › Contadores arquivados.
+
 ## Pendências (decidir antes da etapa 3)
 
 - **P-01** Permitir saldo negativo por contador (útil para "saídas")? Hoje: não.
