@@ -33,8 +33,11 @@ zero é recusado (`allowNegative = false` no motor). Ver pendência P-01.
 `SALDO_FINAL`. Campos que começam com `= + - @` recebem `'` para evitar injeção
 de fórmula em planilhas.
 
-**D-08 — Identificadores:** `applicationId` `br.com.bimatec.contadorfacil`;
-nome do pacote Dart `contador_facil`.
+**D-08 — Identificadores:** desenvolvedor GBIATO_DEV (contato
+`gustavobiato@gmail.com`). `applicationId` **`dev.gbiato.contador_facil`**
+(`flutter create --org dev.gbiato`; domínio em minúsculas, sem `_` no prefixo,
+que o Android não aceita como convenção). Nome do pacote Dart `contador_facil`.
+**Imutável depois da primeira publicação.**
 
 **D-09 — Limite de 30 sessões (grátis) oculta, não apaga.** Sessões antigas
 ficam no banco; ao comprar o Pro, reaparecem. Evita perda de dados.
@@ -77,6 +80,15 @@ grupos; excluir um grupo devolve os contadores para "Sem grupo" (nada é apagado
 grupos entram no backup. Ordenação por `sortOrder` e nome (reordenar fica para
 depois).
 
+**D-23 — Compra Pro real.** `PlayPurchaseService` (`in_app_purchase`) implementa
+`PurchaseService`: carrega preço, compra não consumível, restaura e reconhece a
+compra (`completePurchase`). Pagamento pendente aprovado depois chega por
+`lateGrants` e o `proSyncProvider` grava o Pro. Em release a loja é sempre a
+real; em depuração o Pro é simulado, salvo `--dart-define=BILLING_ENABLED=true`.
+Sem backend: a confirmação é aceita no aparelho (D-16). **Ainda não coberto:**
+reembolso/estorno (o Pro local não é revogado automaticamente; restaurar compra
+é a verificação) e testes de ponta a ponta, que exigem o Play Console.
+
 **D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
 
 **D-19 — Verificação por CI (verde desde `eddcf6b`).** `.github/workflows/ci.yml` gera a pasta `android/`
@@ -109,12 +121,15 @@ registra só o tipo do erro, nunca nomes ou valores (CLAUDE.md).
 - **P-03** Confirmação reforçada do zerar: o esboço exige digitar `ZERAR`.
   Alternativa: manter pressionado 2 s. Testar com usuários no teste interno.
 - **P-04** Sessão pausada aceita desfazer? Hoje: não (só sessão ativa conta).
-- **P-05** Domínio `bimatec.com.br` registrado em nome da BIMA TEC? Requisito para
-  fixar o `applicationId` (imutável após publicação).
+- **P-05** *(decidida, confirmar)* Identidade GBIATO_DEV → `dev.gbiato.contador_facil`
+  (D-08). Confirmar antes do primeiro envio ao Play Console se a marca "BIMA TEC"
+  continua como nome do produto/editor ou se tudo passa a ser GBIATO_DEV: afeta
+  a ficha da loja e a política de privacidade.
 - **P-06** Confirmar o preço do Pro (R$ 9,90 é sugestão) antes de criar o produto.
 - **P-07** Política de privacidade (seção 14): a tela e o rascunho existem
-  (D-21); falta revisão jurídica da BIMA TEC e preencher os `[CONFIRMAR]`
-  (razão social, CNPJ, e-mail, data, trechos de anúncio e diagnóstico).
+  (D-21); falta revisão jurídica e preencher os `[CONFIRMAR]`
+  (nome/razão social e CNPJ, data, trechos de anúncio e diagnóstico). O e-mail
+  de contato já está preenchido.
 - **P-08** *(resolvida)* `DropdownButtonFormField` já usa `initialValue`.
 - **P-09** O Drift gerou `sessions` e `count_events` **sem** `REFERENCES`
   (confirmado pelo DDL no CI): não há chaves estrangeiras nem cascata no banco.

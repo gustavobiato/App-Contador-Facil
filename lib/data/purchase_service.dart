@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../domain/purchase_state.dart';
@@ -19,8 +21,8 @@ enum PurchaseOutcome {
   error,
 }
 
-/// Fronteira com a loja. A etapa 5 ganha uma implementação com
-/// `in_app_purchase` (Google Play Billing); o resto do app só conhece isto.
+/// Fronteira com a loja. A implementação real é `PlayPurchaseService`
+/// (`in_app_purchase`, Google Play Billing); o resto do app só conhece isto.
 abstract interface class PurchaseService {
   /// `null` quando a loja não responde (offline, produto inexistente).
   Future<ProductInfo?> loadProduct();
@@ -29,6 +31,10 @@ abstract interface class PurchaseService {
 
   /// De onde vem a confirmação gravada em [PurchaseState.source].
   String get source;
+
+  /// Compras confirmadas fora de um pedido do usuário (ex.: pagamento que
+  /// estava pendente e foi aprovado depois). O app grava o Pro ao recebê-las.
+  Stream<PurchaseOutcome> get lateGrants;
 }
 
 /// Padrão enquanto o Billing real não existe: nada é vendido nem concedido.
@@ -37,6 +43,9 @@ class StubPurchaseService implements PurchaseService {
 
   @override
   String get source => 'stub';
+
+  @override
+  Stream<PurchaseOutcome> get lateGrants => const Stream.empty();
 
   @override
   Future<ProductInfo?> loadProduct() async => null;
@@ -55,6 +64,9 @@ class DebugPurchaseService implements PurchaseService {
 
   @override
   String get source => 'debug';
+
+  @override
+  Stream<PurchaseOutcome> get lateGrants => const Stream.empty();
 
   @override
   Future<ProductInfo?> loadProduct() async =>

@@ -2,7 +2,7 @@
 
 > Conte, corrija e exporte. Cada alteração pode ficar registrada.
 
-Aplicativo Android **offline-first** da BIMA TEC: contagem rápida com histórico
+Aplicativo Android **offline-first** (GBIATO_DEV; produto BIMA TEC): contagem rápida com histórico
 confiável, desfazer e exportação CSV, **sem anúncios durante a sessão ativa**.
 
 - Plataforma: Android (Google Play). Flutter + Dart.
@@ -24,7 +24,7 @@ O repositório ainda não tem a pasta `android/` (gerada pelo Flutter). Na raiz:
 
 ```bash
 # 1. Gera a plataforma Android sem sobrescrever lib/ e test/
-flutter create --platforms=android --org br.com.bimatec --project-name contador_facil .
+flutter create --platforms=android --org dev.gbiato --project-name contador_facil .
 
 # 2. Dependências e código gerado do Drift
 flutter pub get
@@ -37,8 +37,7 @@ flutter test
 flutter run
 ```
 
-Depois do passo 1, ajuste o `applicationId` em `android/app/build.gradle(.kts)` para
-`br.com.bimatec.contadorfacil` (ver `docs/decisoes.md`, D-08).
+O passo 1 já gera o `applicationId` `dev.gbiato.contador_facil` (ver `docs/decisoes.md`, D-08).
 
 ## Estrutura
 

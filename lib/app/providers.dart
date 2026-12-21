@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../data/counting_repository.dart';
 import '../data/database.dart';
+import '../data/play_purchase_service.dart';
 import '../data/purchase_service.dart';
 import '../data/settings_repository.dart';
 import '../domain/app_settings.dart';
@@ -45,9 +46,29 @@ final currentSettingsProvider = Provider<AppSettings>(
   (ref) => ref.watch(settingsProvider).valueOrNull ?? const AppSettings(),
 );
 
-final purchaseServiceProvider = Provider<PurchaseService>(
-  (ref) => kDebugMode ? const DebugPurchaseService() : const StubPurchaseService(),
-);
+/// Em depuração o Pro é simulado (testar limites sem pagar). Para testar o
+/// Billing de verdade num build de depuração: `--dart-define=BILLING_ENABLED=true`.
+/// Em release a loja é sempre a real.
+const billingEnabled = bool.fromEnvironment('BILLING_ENABLED');
+
+final purchaseServiceProvider = Provider<PurchaseService>((ref) {
+  if (kDebugMode && !billingEnabled) return const DebugPurchaseService();
+  final service = PlayPurchaseService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+/// Grava o Pro quando a loja confirma uma compra fora da tela Pro (pagamento
+/// que estava pendente e foi aprovado depois). Ativado na raiz do app.
+final proSyncProvider = Provider<void>((ref) {
+  final service = ref.watch(purchaseServiceProvider);
+  final sub = service.lateGrants.listen((_) {
+    ref.read(settingsRepositoryProvider).savePurchase(
+          PurchaseState.pro(source: service.source, at: DateTime.now()),
+        );
+  });
+  ref.onDispose(sub.cancel);
+});
 
 final purchaseStateProvider = StreamProvider<PurchaseState>(
   (ref) => ref.watch(settingsRepositoryProvider).watchPurchase(),

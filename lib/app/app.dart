@@ -13,6 +13,7 @@ class ContadorFacilApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(proSyncProvider);
     final theme = ref.watch(currentSettingsProvider).theme;
     return MaterialApp(
       title: 'Contador Fácil',

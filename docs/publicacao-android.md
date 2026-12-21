@@ -5,8 +5,8 @@ Passos para sair do esboço até um pacote publicável. Valores marcados com
 
 ## 1. Identidade do app
 
-- `applicationId`: `br.com.bimatec.contadorfacil` (D-08). **Não muda depois de publicar.**
-  Confirmar P-05 (domínio da BIMA TEC) antes de fixar.
+- `applicationId`: `dev.gbiato.contador_facil` (D-08, domínio GBIATO_DEV).
+  **Não muda depois de publicar.** Confirmar P-05 antes do primeiro envio.
 - Nome exibido: `Contador Fácil` (em `android/app/src/main/AndroidManifest.xml`, `android:label`).
 - Versão: `version: 0.1.0+1` em `pubspec.yaml`; o número depois do `+` (versionCode)
   sobe a cada envio ao Play.
@@ -76,3 +76,16 @@ O arquivo sai em `build/app/outputs/bundle/release/app-release.aab`.
 - [ ] Teste manual do roteiro em `docs/teste-fechado.md`, seção "Interno"
 - [ ] Política de privacidade revisada e publicada em URL pública (o Play exige o link)
 - [ ] Ícone e telas de loja prontos (`docs/play-store.md`)
+
+## 7. Testar a compra Pro
+
+O Billing só funciona com o app instalado a partir do Play (faixa de teste interno).
+
+1. No Play Console, crie o produto in-app **não consumível** `contador_facil_pro_lifetime`
+   (preço: P-06) e ative-o.
+2. Em *Configurações → Teste de licença*, cadastre o e-mail Google de quem vai testar.
+3. Envie um AAB de **release** para a faixa de teste interno e instale pelo link de teste.
+   Release usa sempre a loja real (D-23). Num build de depuração o Pro é simulado, a não
+   ser com `--dart-define=BILLING_ENABLED=true`.
+4. Cenários: comprar, cancelar no diálogo, comprar de novo (já possui), desinstalar e
+   reinstalar → "Restaurar compra", e (com cartão de teste lento) pagamento pendente.

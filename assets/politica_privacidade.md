@@ -6,7 +6,7 @@ RASCUNHO PARA REVISÃO JURÍDICA. Os trechos marcados com [CONFIRMAR] precisam s
 
 ## Quem somos
 
-O Contador Fácil: Histórico é desenvolvido por [CONFIRMAR: razão social e CNPJ da BIMA TEC]. Contato para dúvidas sobre privacidade: [CONFIRMAR: e-mail de contato].
+O Contador Fácil: Histórico é desenvolvido por [CONFIRMAR: nome do desenvolvedor — GBIATO_DEV e/ou BIMA TEC, razão social e CNPJ, se houver]. Contato para dúvidas sobre privacidade: gustavobiato@gmail.com.
 
 ## Resumo
 
