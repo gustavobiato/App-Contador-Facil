@@ -4,7 +4,7 @@
 |-------|---------|------------|--------|
 | 1. Fundação | Projeto, arquitetura, tema, navegação, banco | 1–2 dias | **esboçado** — falta `flutter create` e rodar build_runner |
 | 2. Núcleo | Contadores, sessões, eventos, saldo, desfazer | 3 dias | **domínio pronto e testado**; integração com banco esboçada |
-| 3. Experiência | Volume, som, vibração, bloqueio, tela ativa, histórico | 2–3 dias | **esboçado**: configurações, formulário completo, histórico e resumo; falta validar volume em aparelho (P-02) e grupos (RF-10) |
+| 3. Experiência | Volume, som, vibração, bloqueio, tela ativa, histórico | 2–3 dias | **esboçado**: configurações, formulário completo, histórico e resumo; grupos (RF-10) esboçados; falta validar volume em aparelho (P-02) |
 | 4. Dados | CSV, backup, restauração, migrações | 2 dias | **esboçado**: CSV e backup compartilháveis, restauração validada; falta teste de migração (só existe v1) |
 | 5. Monetização | Billing, restauração, anúncios controlados | 1–2 dias | — |
 | 6. Qualidade | Testes, acessibilidade, política, página da loja | 2–3 dias | — |
@@ -17,7 +17,9 @@
 - [ ] `flutter create` + ajustar `applicationId` (README)
 - [ ] `build_runner`, `flutter analyze` e `flutter test` limpos (código ainda não compilado)
 - [ ] Validar botões de volume em aparelho real (P-02)
-- [ ] Grupos de contadores na tela inicial (RF-10)
 - [ ] Teste manual: fechar o app logo após um toque e reabrir (RN-07)
-- [ ] Testes de widget das telas críticas (contagem, zerar, restaurar)
-- [ ] Etapa 5: Billing (`contador_facil_pro_lifetime`) e AdMob só na Início/Configurações
+- [ ] Testes de widget das telas críticas (contagem, zerar, restaurar) — exigem simular o plugin de tela ligada
+- [ ] Billing real com `in_app_purchase` (produto `contador_facil_pro_lifetime`, conta de teste)
+- [ ] AdMob + consentimento UMP, só depois do teste fechado inicial; ids em arquivo fora do Git
+- [ ] Tela de política de privacidade (P-07)
+- [ ] Teste de migração quando existir esquema v2

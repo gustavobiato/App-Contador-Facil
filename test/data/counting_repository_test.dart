@@ -1,5 +1,7 @@
 import 'package:contador_facil/data/counting_repository.dart';
 import 'package:contador_facil/data/database.dart';
+import 'package:contador_facil/data/settings_repository.dart';
+import 'package:contador_facil/domain/purchase_state.dart';
 import 'package:contador_facil/domain/backup_codec.dart';
 import 'package:contador_facil/domain/counting_engine.dart';
 import 'package:contador_facil/domain/ledger.dart';
@@ -120,4 +122,57 @@ void main() {
     expect((await repo.session(s.id)).currentBalance, 10000);
     expect(Ledger.balance(0, stored), 10000);
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('excluir grupo não apaga contadores: voltam para sem grupo (RF-10)',
+      () async {
+    final now = DateTime(2026, 12, 20);
+    await repo.upsertGroup(
+        CounterGroup(id: 'g1', name: 'Evento', createdAt: now, updatedAt: now));
+    await repo.upsertCounter(counter.copyWith(groupId: 'g1'));
+    expect((await repo.counter('c1')).groupId, 'g1');
+    expect(await repo.watchGroups().first, hasLength(1));
+
+    await repo.deleteGroup('g1');
+    expect(await repo.watchGroups().first, isEmpty);
+    final after = await repo.counter('c1');
+    expect(after.groupId, isNull);
+    expect(after.name, 'Portaria');
+  });
+
+  test('grupos entram no backup e voltam na restauração', () async {
+    final now = DateTime(2026, 12, 20);
+    await repo.upsertGroup(
+        CounterGroup(id: 'g1', name: 'Evento', createdAt: now, updatedAt: now));
+    await repo.upsertCounter(counter.copyWith(groupId: 'g1'));
+    await repo.openOrStart(counter, engine);
+
+    final (_, data) = BackupCodec.decode(BackupCodec.encode(
+      await repo.exportAll(),
+      appVersion: 'test',
+      createdAt: now,
+    ));
+    final fresh = AppDatabase(NativeDatabase.memory());
+    addTearDown(fresh.close);
+    final freshRepo = CountingRepository(fresh);
+    await freshRepo.replaceAll(data);
+    expect(await freshRepo.watchGroups().first, hasLength(1));
+    expect((await freshRepo.counter('c1')).groupId, 'g1');
+  });
+
+  test('estado Pro persiste e voltar a grátis limpa tudo', () async {
+    final settings = SettingsRepository(db);
+    expect((await settings.watchPurchase().first).isPro, isFalse);
+
+    await settings.savePurchase(
+        PurchaseState.pro(source: 'play', at: DateTime.utc(2026, 12, 20)));
+    final pro = await settings.watchPurchase().first;
+    expect(pro.isPro, isTrue);
+    expect(pro.source, 'play');
+
+    await settings.savePurchase(const PurchaseState());
+    final free = await settings.watchPurchase().first;
+    expect(free.isPro, isFalse);
+    expect(free.source, isNull);
+    expect(free.verifiedAt, isNull);
+  });
 }

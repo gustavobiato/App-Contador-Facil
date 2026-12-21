@@ -2,24 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../domain/ad_policy.dart';
+import '../../domain/grouping.dart';
 import '../../domain/models.dart';
+import '../ads/ad_slot.dart';
 import '../counter_form/counter_form_sheet.dart';
 import '../counting/counting_screen.dart';
 import '../history/history_screen.dart';
+import '../pro/pro_screen.dart';
 import '../settings/settings_screen.dart';
+import 'group_dialogs.dart';
 
-/// Início: contadores recentes e botão criar. Banner de anúncio (etapa 5)
-/// só pode aparecer aqui ou em configurações — nunca na contagem (RN-10).
+/// Início: contadores por grupo e botão criar. O banner de anúncio só pode
+/// aparecer aqui ou em configurações — nunca na contagem (RN-10).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final counters = ref.watch(countersProvider);
+    final groups = ref.watch(groupsProvider).valueOrNull ?? const <CounterGroup>[];
     return Scaffold(
       appBar: AppBar(
         title: const Text('Contador Fácil'),
         actions: [
+          IconButton(
+            tooltip: 'Novo grupo',
+            icon: const Icon(Icons.create_new_folder_outlined),
+            onPressed: () => _newGroup(context, ref),
+          ),
           IconButton(
             tooltip: 'Configurações',
             icon: const Icon(Icons.settings_outlined),
@@ -29,18 +40,14 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
+      bottomNavigationBar: const AdSlot(surface: AdSurface.home),
       body: counters.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) =>
             const Center(child: Text('Não foi possível abrir os dados.')),
-        data: (list) => list.isEmpty
+        data: (list) => list.isEmpty && groups.isEmpty
             ? const _EmptyState()
-            : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
-                itemCount: list.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (_, i) => _CounterTile(counter: list[i]),
-              ),
+            : _Sections(sections: Grouping.sections(groups, list)),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _create(context, ref),
@@ -50,26 +57,149 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _newGroup(BuildContext context, WidgetRef ref) async {
+    final name = await askGroupName(context);
+    if (name == null) return;
+    final now = DateTime.now();
+    await ref.read(repositoryProvider).upsertGroup(CounterGroup(
+          id: ref.read(idGeneratorProvider)(),
+          name: name,
+          createdAt: now,
+          updatedAt: now,
+        ));
+  }
+
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final repo = ref.read(repositoryProvider);
     final limits = ref.read(planLimitsProvider);
     if (!limits.canCreateCounter(await repo.countActiveCounters())) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('A versão grátis permite até 5 contadores ativos. '
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: const Text('A versão grátis permite até 5 contadores ativos. '
             'Arquive um contador ou conheça o Pro.'),
+        action: SnackBarAction(
+          label: 'Conhecer o Pro',
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const ProScreen(),
+          )),
+        ),
       ));
       return;
     }
     if (!context.mounted) return;
-    final counter =
-        await showCounterForm(context, newId: ref.read(idGeneratorProvider));
+    final counter = await showCounterForm(
+      context,
+      groups: ref.read(groupsProvider).valueOrNull ?? const [],
+      newId: ref.read(idGeneratorProvider),
+    );
     if (counter == null) return;
     await repo.upsertCounter(counter);
     if (!context.mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => CountingScreen(counter: counter),
     ));
+  }
+}
+
+class _Sections extends ConsumerWidget {
+  const _Sections({required this.sections});
+  final List<CounterSection> sections;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasGroups = sections.any((s) => s.group != null);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+      children: [
+        for (final s in sections) ...[
+          if (s.group != null)
+            _GroupHeader(group: s.group!, count: s.counters.length)
+          else if (hasGroups)
+            const _SimpleHeader('Sem grupo'),
+          if (s.group != null && s.counters.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
+              child: Text('Nenhum contador neste grupo.'),
+            ),
+          for (final c in s.counters)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _CounterTile(counter: c),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SimpleHeader extends StatelessWidget {
+  const _SimpleHeader(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+        child: Text(
+          title,
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(color: Theme.of(context).colorScheme.primary),
+        ),
+      );
+}
+
+enum _GroupAction { rename, delete }
+
+class _GroupHeader extends ConsumerWidget {
+  const _GroupHeader({required this.group, required this.count});
+  final CounterGroup group;
+  final int count;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final repo = ref.read(repositoryProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 0, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              group.name,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.primary),
+            ),
+          ),
+          PopupMenuButton<_GroupAction>(
+            tooltip: 'Opções do grupo ${group.name}',
+            onSelected: (a) async {
+              switch (a) {
+                case _GroupAction.rename:
+                  final name = await askGroupName(context, initial: group.name);
+                  if (name == null) return;
+                  await repo.upsertGroup(CounterGroup(
+                    id: group.id,
+                    name: name,
+                    sortOrder: group.sortOrder,
+                    createdAt: group.createdAt,
+                    updatedAt: DateTime.now(),
+                  ));
+                case _GroupAction.delete:
+                  if (await confirmDeleteGroup(context, group.name, count)) {
+                    await repo.deleteGroup(group.id);
+                  }
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: _GroupAction.rename, child: Text('Renomear')),
+              PopupMenuItem(value: _GroupAction.delete, child: Text('Excluir grupo')),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -130,6 +260,7 @@ class _CounterTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Card(
+      margin: EdgeInsets.zero,
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: Color(counter.colorValue),
@@ -165,6 +296,7 @@ class _CounterTile extends ConsumerWidget {
         final edited = await showCounterForm(
           context,
           existing: counter,
+          groups: ref.read(groupsProvider).valueOrNull ?? const [],
           newId: ref.read(idGeneratorProvider),
         );
         if (edited != null) await repo.upsertCounter(edited);

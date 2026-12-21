@@ -13,7 +13,8 @@ confiável, desfazer e exportação CSV, **sem anúncios durante a sessão ativa
 
 Esboço das etapas 1 a 4 do roadmap: domínio com testes, banco Drift com teste
 de integração, telas de Início, Contagem, Histórico, Resumo da sessão e
-Configurações (tema, volume, tela ativa, backup e restauração).
+Configurações (tema, volume, tela ativa, backup e restauração), grupos de
+contadores, boas-vindas, tela Pro e regra de anúncios (compra e AdMob ainda simulados).
 **O código ainda não foi compilado** — rode `flutter analyze` e `flutter test`.
 Ver [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -45,7 +46,7 @@ Depois do passo 1, ajuste o `applicationId` em `android/app/build.gradle(.kts)` 
 lib/
   domain/      regras puras (sem Flutter): modelos, ledger, motor de comandos, CSV, limites
   data/        banco SQLite (Drift) e repositório
-  features/    telas: home, counter_form, counting, history, settings
+  features/    telas: welcome, home, counter_form, counting, history, settings, pro, ads
   app/         MaterialApp, tema, injeção de dependências
 test/domain/   testes unitários das regras (RN-01 a RN-09), resumo e backup
 test/data/     integração com SQLite em memória

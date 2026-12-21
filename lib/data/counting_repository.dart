@@ -59,6 +59,25 @@ class CountingRepository {
     return (await q.getSingleOrNull()) != null;
   }
 
+  // ---------- Grupos (RF-10) ----------
+
+  Stream<List<CounterGroup>> watchGroups() {
+    final q = db.select(db.counterGroups)
+      ..orderBy([(g) => OrderingTerm.asc(g.sortOrder), (g) => OrderingTerm.asc(g.name)]);
+    return q.watch().map((rows) => rows.map(_group).toList());
+  }
+
+  Future<void> upsertGroup(CounterGroup g) =>
+      db.into(db.counterGroups).insertOnConflictUpdate(_groupCompanion(g));
+
+  /// Os contadores do grupo não são apagados: voltam para "Sem grupo".
+  Future<void> deleteGroup(String groupId) => db.transaction(() async {
+        await (db.update(db.counters)..where((c) => c.groupId.equals(groupId)))
+            .write(const CountersCompanion(groupId: Value(null)));
+        await (db.delete(db.counterGroups)..where((g) => g.id.equals(groupId)))
+            .go();
+      });
+
   Future<void> setArchived(Counter c, {required bool archived}) =>
       upsertCounter(c.copyWith(archived: archived, updatedAt: DateTime.now()));
 

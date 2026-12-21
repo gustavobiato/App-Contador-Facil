@@ -8,7 +8,10 @@ import '../../app/providers.dart';
 import '../../app/sharing.dart';
 import '../../domain/app_settings.dart';
 import '../../domain/backup_codec.dart';
+import '../../domain/ad_policy.dart';
 import '../../domain/csv_exporter.dart';
+import '../ads/ad_slot.dart';
+import '../pro/pro_screen.dart';
 import 'archived_counters_screen.dart';
 
 /// Configurações (seção 7): tema, volume, tela ativa, backup, privacidade.
@@ -24,8 +27,20 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Configurações')),
+      bottomNavigationBar: const AdSlot(surface: AdSurface.settings),
       body: ListView(
         children: [
+          ListTile(
+            leading: const Icon(Icons.workspace_premium_outlined),
+            title: const Text('Contador Fácil Pro'),
+            subtitle: Text(ref.watch(isProProvider)
+                ? 'Ativo. Obrigado!'
+                : 'Contadores e histórico ilimitados, sem anúncios'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const ProScreen(),
+            )),
+          ),
           const _Section('Aparência'),
           for (final (value, label) in const [
             (ThemePreference.system, 'Seguir o sistema'),

@@ -65,7 +65,7 @@ class Counter {
     required this.id,
     this.groupId,
     required this.name,
-    this.colorValue = 0xFF00897B,
+    this.colorValue = 0xFF00796B,
     this.step = 1,
     this.initialValue = 0,
     this.auditable = true,
@@ -96,6 +96,8 @@ class Counter {
   final DateTime updatedAt;
 
   Counter copyWith({
+    String? groupId,
+    bool clearGroup = false,
     String? name,
     int? colorValue,
     int? step,
@@ -108,7 +110,7 @@ class Counter {
   }) =>
       Counter(
         id: id,
-        groupId: groupId,
+        groupId: clearGroup ? null : (groupId ?? this.groupId),
         name: name ?? this.name,
         colorValue: colorValue ?? this.colorValue,
         step: step ?? this.step,

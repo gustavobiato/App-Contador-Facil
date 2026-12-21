@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/app_settings.dart';
 import '../features/home/home_screen.dart';
+import '../features/welcome/welcome_screen.dart';
 import 'providers.dart';
 
 class ContadorFacilApp extends ConsumerWidget {
@@ -32,7 +33,11 @@ class ContadorFacilApp extends ConsumerWidget {
         ),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: ref.watch(settingsProvider).when(
+            loading: () => const Scaffold(body: SizedBox.shrink()),
+            error: (_, __) => const HomeScreen(),
+            data: (s) => s.welcomeSeen ? const HomeScreen() : const WelcomeScreen(),
+          ),
     );
   }
 }

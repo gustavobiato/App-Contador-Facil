@@ -58,6 +58,27 @@ valem a partir da próxima sessão.
 **D-14 — Arquivar não apaga**: o contador sai da Início, não conta no limite de
 5 e pode ser reativado em Configurações › Contadores arquivados.
 
+**D-15 — Anúncios passam por uma regra única.** `AdPolicy.allowsBanner` só
+libera banner na Início e nas Configurações, nunca no Pro, e só com `ADS_ENABLED`
+na compilação e consentimento (UMP) resolvido. O widget `AdSlot` é o único ponto
+de entrada e entra como `bottomNavigationBar`, sem deslocar controles. Um teste
+falha se qualquer arquivo de `features/counting` mencionar anúncio, ou se o app
+referenciar intersticial/recompensado. Por padrão os anúncios ficam desligados
+(teste fechado inicial, seção 11.1).
+
+**D-16 — Compras atrás de `PurchaseService`.** O app só conhece a interface;
+`StubPurchaseService` (padrão) não vende nem concede nada, e
+`DebugPurchaseService` (só com `kDebugMode`) concede o Pro para testar limites.
+O estado Pro é cópia local do que a loja confirmou (funciona offline); a fonte
+da verdade é "Restaurar compra". Falta a implementação com `in_app_purchase`.
+
+**D-17 — Grupos:** "Sem grupo" aparece primeiro e sem cabeçalho quando não há
+grupos; excluir um grupo devolve os contadores para "Sem grupo" (nada é apagado);
+grupos entram no backup. Ordenação por `sortOrder` e nome (reordenar fica para
+depois).
+
+**D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
+
 ## Pendências (decidir antes da etapa 3)
 
 - **P-01** Permitir saldo negativo por contador (útil para "saídas")? Hoje: não.
@@ -69,3 +90,8 @@ valem a partir da próxima sessão.
 - **P-04** Sessão pausada aceita desfazer? Hoje: não (só sessão ativa conta).
 - **P-05** Domínio `bimatec.com.br` registrado em nome da BIMA TEC? Requisito para
   fixar o `applicationId` (imutável após publicação).
+- **P-06** Confirmar o preço do Pro (R$ 9,90 é sugestão) antes de criar o produto.
+- **P-07** Política de privacidade dentro do app (seção 14): precisa do texto
+  jurídico final da BIMA TEC; ainda não existe tela.
+- **P-08** `DropdownButtonFormField(value:)` pode avisar de depreciação em
+  versões novas do Flutter; trocar por `initialValue` se o analyze reclamar.

@@ -1,0 +1,74 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/purchase_state.dart';
+
+class ProductInfo {
+  const ProductInfo({required this.id, required this.price});
+  final String id;
+
+  /// Preço já formatado pela loja, na moeda do usuário (ex.: `R$ 9,90`).
+  final String price;
+}
+
+enum PurchaseOutcome {
+  purchased,
+  restored,
+  nothingToRestore,
+  cancelled,
+  unavailable,
+  error,
+}
+
+/// Fronteira com a loja. A etapa 5 ganha uma implementação com
+/// `in_app_purchase` (Google Play Billing); o resto do app só conhece isto.
+abstract interface class PurchaseService {
+  /// `null` quando a loja não responde (offline, produto inexistente).
+  Future<ProductInfo?> loadProduct();
+  Future<PurchaseOutcome> buyPro();
+  Future<PurchaseOutcome> restore();
+
+  /// De onde vem a confirmação gravada em [PurchaseState.source].
+  String get source;
+}
+
+/// Padrão enquanto o Billing real não existe: nada é vendido nem concedido.
+class StubPurchaseService implements PurchaseService {
+  const StubPurchaseService();
+
+  @override
+  String get source => 'stub';
+
+  @override
+  Future<ProductInfo?> loadProduct() async => null;
+
+  @override
+  Future<PurchaseOutcome> buyPro() async => PurchaseOutcome.unavailable;
+
+  @override
+  Future<PurchaseOutcome> restore() async => PurchaseOutcome.unavailable;
+}
+
+/// Só em builds de depuração: concede o Pro na hora, para testar limites e
+/// telas. Em release, `kDebugMode` é falso e o provedor usa o stub.
+class DebugPurchaseService implements PurchaseService {
+  const DebugPurchaseService();
+
+  @override
+  String get source => 'debug';
+
+  @override
+  Future<ProductInfo?> loadProduct() async =>
+      const ProductInfo(id: proProductId, price: 'R\$ 9,90');
+
+  @override
+  Future<PurchaseOutcome> buyPro() async {
+    assert(kDebugMode);
+    return PurchaseOutcome.purchased;
+  }
+
+  @override
+  Future<PurchaseOutcome> restore() async {
+    assert(kDebugMode);
+    return PurchaseOutcome.restored;
+  }
+}

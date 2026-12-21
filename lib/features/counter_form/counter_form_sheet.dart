@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models.dart';
 
-/// Cores com nome: a cor nunca é o único meio de identificar (seção 7.1).
+/// Cores com nome (seção 7.1). Todas passam de 4,5:1 com a letra branca do avatar.
 const counterColors = <(int, String)>[
-  (0xFF00897B, 'Verde-azulado'),
-  (0xFF1E88E5, 'Azul'),
-  (0xFF8E24AA, 'Roxo'),
-  (0xFFF4511E, 'Laranja'),
-  (0xFFE53935, 'Vermelho'),
-  (0xFF43A047, 'Verde'),
+  (0xFF00796B, 'Verde-azulado'),
+  (0xFF1565C0, 'Azul'),
+  (0xFF7B1FA2, 'Roxo'),
+  (0xFFBF360C, 'Laranja'),
+  (0xFFC62828, 'Vermelho'),
+  (0xFF2E7D32, 'Verde'),
   (0xFF6D4C41, 'Marrom'),
   (0xFF546E7A, 'Cinza'),
 ];
@@ -19,18 +19,25 @@ const counterColors = <(int, String)>[
 Future<Counter?> showCounterForm(
   BuildContext context, {
   Counter? existing,
+  List<CounterGroup> groups = const [],
   required String Function() newId,
 }) =>
     showModalBottomSheet<Counter>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _CounterForm(existing: existing, newId: newId),
+      builder: (_) =>
+          _CounterForm(existing: existing, groups: groups, newId: newId),
     );
 
 class _CounterForm extends StatefulWidget {
-  const _CounterForm({required this.existing, required this.newId});
+  const _CounterForm({
+    required this.existing,
+    required this.groups,
+    required this.newId,
+  });
   final Counter? existing;
+  final List<CounterGroup> groups;
   final String Function() newId;
 
   @override
@@ -46,6 +53,7 @@ class _CounterFormState extends State<_CounterForm> {
   late bool _auditable;
   late bool _sound;
   late bool _vibration;
+  String? _groupId;
 
   static const _presetSteps = [1, 2, 5, 10];
 
@@ -65,6 +73,8 @@ class _CounterFormState extends State<_CounterForm> {
     _auditable = c?.auditable ?? true;
     _sound = c?.soundEnabled ?? false;
     _vibration = c?.vibrationEnabled ?? true;
+    final gid = c?.groupId;
+    _groupId = widget.groups.any((g) => g.id == gid) ? gid : null;
   }
 
   @override
@@ -96,6 +106,8 @@ class _CounterFormState extends State<_CounterForm> {
         step: _step,
         initialValue: _initialValue,
         colorValue: _color,
+        groupId: _groupId,
+        clearGroup: _groupId == null,
         auditable: _auditable,
         soundEnabled: _sound,
         vibrationEnabled: _vibration,
@@ -138,6 +150,22 @@ class _CounterFormState extends State<_CounterForm> {
               ),
               onChanged: (_) => setState(() {}),
             ),
+            if (widget.groups.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String?>(
+                value: _groupId,
+                decoration: const InputDecoration(labelText: 'Grupo'),
+                items: [
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('Sem grupo'),
+                  ),
+                  for (final g in widget.groups)
+                    DropdownMenuItem<String?>(value: g.id, child: Text(g.name)),
+                ],
+                onChanged: (v) => setState(() => _groupId = v),
+              ),
+            ],
             const SizedBox(height: 20),
             Text('Incremento', style: text.titleSmall),
             const SizedBox(height: 8),

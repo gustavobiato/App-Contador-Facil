@@ -13,7 +13,7 @@
 | RF-07 | Histórico com data, hora, tipo e valor | Saldo = eventos válidos | `Ledger`, `SessionSummary`, `features/history` |
 | RF-08 | Zerar com confirmação reforçada | Nunca por toque único | `features/counting` |
 | RF-09 | Som, vibração, tela ativa | Persistentes | `Counter` (som/vibração), `AppSettings` (tela ativa, volume) |
-| RF-10 | Grupos e múltiplos contadores | Sem perder sessão atual | etapa 3 |
+| RF-10 | Grupos e múltiplos contadores | Sem perder sessão atual | `Grouping`, `features/home` (seções por grupo), seletor no `counter_form` |
 | RF-11 | Exportar sessão em CSV | Cabeçalho, eventos, horário, saldo final | `CsvExporter` |
 | RF-12 | Backup/restauração local | Validar antes de substituir | `BackupCodec`, `features/settings` |
 | RF-13 | 100% offline | Internet só p/ anúncio, compra, diagnóstico | — |
@@ -31,7 +31,7 @@
 | RN-07 | Fechamento inesperado não perde último evento confirmado | consequência de RN-06 |
 | RN-08 | Excluir contador com histórico exige confirmação | `features/home` |
 | RN-09 | CSV com data/hora local, id da sessão, separador de planilha | `csv_exporter_test` |
-| RN-10 | Sem anúncios na contagem e com sessão ativa | etapa 5 |
+| RN-10 | Sem anúncios na contagem e com sessão ativa | `ad_policy_test` e `no_ads_on_counting_test` |
 
 ## Grátis × Pro
 
