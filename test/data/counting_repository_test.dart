@@ -6,7 +6,6 @@ import 'package:contador_facil/domain/backup_codec.dart';
 import 'package:contador_facil/domain/counting_engine.dart';
 import 'package:contador_facil/domain/ledger.dart';
 import 'package:contador_facil/domain/models.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Integração com SQLite em memória. Requer `dart run build_runner build`.
@@ -24,7 +23,7 @@ void main() {
   );
 
   setUp(() async {
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase.memory();
     repo = CountingRepository(db);
     engine = CountingEngine(newId: () => 'id${id++}', now: DateTime.now);
     await repo.upsertCounter(counter);
@@ -92,7 +91,7 @@ void main() {
     );
     final (_, data) = BackupCodec.decode(text);
 
-    final fresh = AppDatabase(NativeDatabase.memory());
+    final fresh = AppDatabase.memory();
     addTearDown(fresh.close);
     final freshRepo = CountingRepository(fresh);
     await freshRepo.replaceAll(data);
@@ -151,7 +150,7 @@ void main() {
       appVersion: 'test',
       createdAt: now,
     ));
-    final fresh = AppDatabase(NativeDatabase.memory());
+    final fresh = AppDatabase.memory();
     addTearDown(fresh.close);
     final freshRepo = CountingRepository(fresh);
     await freshRepo.replaceAll(data);

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 part 'database.g.dart';
@@ -91,8 +92,20 @@ class Settings extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  factory AppDatabase.open() =>
-      AppDatabase(driftDatabase(name: 'contador_facil'));
+  /// Chaves estrangeiras (cascata da RN-08) precisam ser ligadas ao abrir a
+  /// conexão: o SQLite ignora `PRAGMA foreign_keys` dentro de transação, e o
+  /// Drift executa `beforeOpen` dentro de uma.
+  static const _enableForeignKeys = 'PRAGMA foreign_keys = ON';
+
+  factory AppDatabase.open() => AppDatabase(driftDatabase(
+        name: 'contador_facil',
+        native: DriftNativeOptions(setup: (raw) => raw.execute(_enableForeignKeys)),
+      ));
+
+  /// Banco em memória com as mesmas regras do real (testes).
+  factory AppDatabase.memory() => AppDatabase(
+        NativeDatabase.memory(setup: (raw) => raw.execute(_enableForeignKeys)),
+      );
 
   @override
   int get schemaVersion => 1;
@@ -109,7 +122,10 @@ class AppDatabase extends _$AppDatabase {
           );
         },
         beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
+          // Confere que a conexão abriu com chaves estrangeiras ligadas.
+          final rows = await customSelect('PRAGMA foreign_keys').get();
+          assert(rows.single.read<int>('foreign_keys') == 1,
+              'foreign_keys desligado: cascatas não funcionariam');
         },
       );
 }

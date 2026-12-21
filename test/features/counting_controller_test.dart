@@ -3,7 +3,6 @@ import 'package:contador_facil/data/database.dart';
 import 'package:contador_facil/domain/counting_engine.dart';
 import 'package:contador_facil/domain/models.dart';
 import 'package:contador_facil/features/counting/counting_controller.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Repositório que falha na próxima gravação, para testar a fila.
@@ -36,7 +35,7 @@ void main() {
   );
 
   setUp(() async {
-    db = AppDatabase(NativeDatabase.memory());
+    db = AppDatabase.memory();
     repo = _FlakyRepository(db);
     engine = CountingEngine(newId: () => 'id${id++}', now: DateTime.now);
     await repo.upsertCounter(counter);
