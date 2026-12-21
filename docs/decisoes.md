@@ -84,9 +84,8 @@ depois).
 compra (`completePurchase`). Pagamento pendente aprovado depois chega por
 `lateGrants` e o `proSyncProvider` grava o Pro. Em release a loja é sempre a
 real; em depuração o Pro é simulado, salvo `--dart-define=BILLING_ENABLED=true`.
-Sem backend: a confirmação é aceita no aparelho (D-16). **Ainda não coberto:**
-reembolso/estorno (o Pro local não é revogado automaticamente; restaurar compra
-é a verificação) e testes de ponta a ponta, que exigem o Play Console.
+Sem backend: a confirmação é aceita no aparelho (D-16). Reembolso/estorno: ver D-28.
+**Ainda não coberto:** testes de ponta a ponta, que exigem o Play Console.
 
 **D-24 — Cores do tema (Pro).** `ThemeAccent` (8 cores) em `AppSettings`; só a
 verde-água é grátis. A cor usada é `accent.forPlan(isPro)`, então reembolso ou
