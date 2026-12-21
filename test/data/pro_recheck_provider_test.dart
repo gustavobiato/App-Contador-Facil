@@ -7,10 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Loja falsa: devolve o resultado combinado e conta as conferências.
 class _FakeStore implements PurchaseService {
-  _FakeStore(this.result, {this.source = 'play'});
+  _FakeStore(this.result);
   PurchaseCheck result;
   @override
-  final String source;
+  String get source => 'play';
   int checks = 0;
 
   @override
