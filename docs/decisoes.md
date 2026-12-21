@@ -120,6 +120,16 @@ entram só na compilação (`ADMOB_APP_ID` no manifesto, `ADMOB_BANNER_ID` no
 Dart) e não vão para o Git. Como `android/` é gerado no CI,
 `tool/patch_android_manifest.sh` acrescenta o ID do app e a permissão INTERNET.
 
+**D-28 — Reembolso do Pro: conferência a cada abertura, revogação cautelosa.**
+Sem backend, o app pergunta à loja (`queryPastPurchases`) uma vez por abertura se a
+compra do Pro ainda existe, mas só para Pro gravado pela própria loja (`play`).
+Resposta com erro, offline ou pagamento pendente é "sem resposta" e não muda nada.
+Só duas respostas seguidas "sem a compra" (aberturas diferentes) tiram o Pro; uma
+confirmação da loja zera a contagem (`pro_misses`). Quem pagou e perdeu o Pro por
+trocar de conta do Google recupera em "Restaurar compra". A regra pura está em
+`applyProCheck` (`lib/domain/purchase_state.dart`), com testes. Não há aviso na
+tela ao revogar; os limites do plano grátis voltam a valer.
+
 **D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
 
 **D-19 — Verificação por CI (verde desde `eddcf6b`).** `.github/workflows/ci.yml` gera a pasta `android/`

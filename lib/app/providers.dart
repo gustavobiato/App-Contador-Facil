@@ -78,6 +78,22 @@ final proSyncProvider = Provider<void>((ref) {
   ref.onDispose(sub.cancel);
 });
 
+/// Confere uma vez por abertura se a loja ainda reconhece o Pro (reembolso).
+/// Só mexe em Pro gravado pela própria loja (`play`) e só revoga depois de
+/// [proRevokeAfterMisses] respostas seguidas "sem compra". Ativado na raiz.
+final proRecheckProvider = FutureProvider<void>((ref) async {
+  final service = ref.read(purchaseServiceProvider);
+  // `read`, não `watch`: uma conferência por abertura, mesmo que a gravação
+  // do resultado mude o estado da compra.
+  final state = await ref.read(purchaseStateProvider.future);
+  if (!state.isPro || state.source != service.source) return;
+  final check = await service.checkPro();
+  final next = applyProCheck(state, check, now: DateTime.now());
+  if (!identical(next, state)) {
+    await ref.read(settingsRepositoryProvider).savePurchase(next);
+  }
+});
+
 final purchaseStateProvider = StreamProvider<PurchaseState>(
   (ref) => ref.watch(settingsRepositoryProvider).watchPurchase(),
 );

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../domain/purchase_state.dart';
 import 'purchase_service.dart';
@@ -14,6 +15,22 @@ PurchaseOutcome? outcomeForStatus(PurchaseStatus status) => switch (status) {
       PurchaseStatus.error => PurchaseOutcome.error,
       PurchaseStatus.pending => null,
     };
+
+/// Decide, a partir da lista que a loja devolveu, se o Pro ainda vale.
+/// Erro ou pagamento pendente nunca contam como "sem compra".
+PurchaseCheck checkFromPastPurchases({
+  required bool hadError,
+  required Iterable<({String productId, PurchaseStatus status})> purchases,
+}) {
+  if (hadError) return PurchaseCheck.unknown;
+  final mine = purchases.where((p) => p.productId == proProductId).toList();
+  if (mine.isEmpty) return PurchaseCheck.notOwned;
+  if (mine.any((p) => p.status == PurchaseStatus.purchased ||
+      p.status == PurchaseStatus.restored)) {
+    return PurchaseCheck.stillOwned;
+  }
+  return PurchaseCheck.unknown;
+}
 
 /// Compra única do Pro pelo Google Play Billing (seção 9 da proposta).
 ///
@@ -102,6 +119,25 @@ class PlayPurchaseService implements PurchaseService {
       return PurchaseOutcome.error;
     } finally {
       _waiting = null;
+    }
+  }
+
+  @override
+  Future<PurchaseCheck> checkPro() async {
+    try {
+      if (!await _iap.isAvailable()) return PurchaseCheck.unknown;
+      final android =
+          _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+      final r = await android.queryPastPurchases();
+      return checkFromPastPurchases(
+        hadError: r.error != null,
+        purchases: [
+          for (final p in r.pastPurchases)
+            (productId: p.productID, status: p.status),
+        ],
+      );
+    } catch (_) {
+      return PurchaseCheck.unknown;
     }
   }
 

@@ -12,6 +12,7 @@ class ContadorFacilApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(proSyncProvider);
+    ref.watch(proRecheckProvider);
     final settings = ref.watch(currentSettingsProvider);
     final theme = settings.theme;
     final seed = Color(

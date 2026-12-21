@@ -29,6 +29,10 @@ abstract interface class PurchaseService {
   Future<PurchaseOutcome> buyPro();
   Future<PurchaseOutcome> restore();
 
+  /// Pergunta à loja, sem mexer em nada, se a compra do Pro ainda existe
+  /// (detecta reembolso). Na dúvida devolve [PurchaseCheck.unknown].
+  Future<PurchaseCheck> checkPro();
+
   /// De onde vem a confirmação gravada em [PurchaseState.source].
   String get source;
 
@@ -55,6 +59,9 @@ class StubPurchaseService implements PurchaseService {
 
   @override
   Future<PurchaseOutcome> restore() async => PurchaseOutcome.unavailable;
+
+  @override
+  Future<PurchaseCheck> checkPro() async => PurchaseCheck.unknown;
 }
 
 /// Só em builds de depuração: concede o Pro na hora, para testar limites e
@@ -83,4 +90,7 @@ class DebugPurchaseService implements PurchaseService {
     assert(kDebugMode);
     return PurchaseOutcome.restored;
   }
+
+  @override
+  Future<PurchaseCheck> checkPro() async => PurchaseCheck.unknown;
 }
