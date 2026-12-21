@@ -43,17 +43,25 @@ class SettingsScreen extends ConsumerWidget {
             )),
           ),
           const _Section('Aparência'),
-          for (final (value, label) in const [
-            (ThemePreference.system, 'Seguir o sistema'),
-            (ThemePreference.light, 'Claro'),
-            (ThemePreference.dark, 'Escuro'),
-          ])
-            RadioListTile<ThemePreference>(
-              title: Text(label),
-              value: value,
-              groupValue: s.theme,
-              onChanged: (v) => save(s.copyWith(theme: v)),
+          RadioGroup<ThemePreference>(
+            groupValue: s.theme,
+            onChanged: (v) {
+              if (v != null) save(s.copyWith(theme: v));
+            },
+            child: Column(
+              children: [
+                for (final (value, label) in const [
+                  (ThemePreference.system, 'Seguir o sistema'),
+                  (ThemePreference.light, 'Claro'),
+                  (ThemePreference.dark, 'Escuro'),
+                ])
+                  RadioListTile<ThemePreference>(
+                    title: Text(label),
+                    value: value,
+                  ),
+              ],
             ),
+          ),
           const _Section('Contagem'),
           SwitchListTile(
             title: const Text('Botões de volume'),

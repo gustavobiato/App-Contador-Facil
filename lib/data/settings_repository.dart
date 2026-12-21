@@ -1,5 +1,3 @@
-import 'package:drift/drift.dart';
-
 import '../domain/app_settings.dart';
 import '../domain/purchase_state.dart';
 import 'database.dart';

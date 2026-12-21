@@ -153,7 +153,7 @@ class _CounterFormState extends State<_CounterForm> {
             if (widget.groups.isNotEmpty) ...[
               const SizedBox(height: 8),
               DropdownButtonFormField<String?>(
-                value: _groupId,
+                initialValue: _groupId,
                 decoration: const InputDecoration(labelText: 'Grupo'),
                 items: [
                   const DropdownMenuItem<String?>(
