@@ -14,9 +14,10 @@
 
 ## Próximos passos imediatos
 
-- [ ] Ver a primeira execução do CI (aba Actions do GitHub) e corrigir o que ela apontar — substitui, por ora, compilar localmente
+- [x] CI verde: `build_runner`, `analyze`, 75 testes e APK de depuração compilam
+- [ ] Baixar o artefato `apk-debug` (aba Actions) e instalar num aparelho Android para o teste manual
+- [ ] Gerar de verdade as chaves estrangeiras do banco (P-09)
 - [ ] `flutter create` + ajustar `applicationId` (README e [`docs/publicacao-android.md`](publicacao-android.md))
-- [ ] `build_runner`, `flutter analyze` e `flutter test` limpos (código ainda não compilado)
 - [ ] Validar botões de volume em aparelho real (P-02)
 - [ ] Teste manual: fechar o app logo após um toque e reabrir (RN-07)
 - [ ] Testes de widget das telas críticas (contagem, zerar, restaurar) — exigem simular o plugin de tela ligada

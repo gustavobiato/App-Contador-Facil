@@ -79,12 +79,13 @@ depois).
 
 **D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
 
-**D-19 — Verificação por CI.** `.github/workflows/ci.yml` gera a pasta `android/`
+**D-19 — Verificação por CI (verde desde `eddcf6b`).** `.github/workflows/ci.yml` gera a pasta `android/`
 num diretório temporário, roda `build_runner`, `flutter analyze`, `flutter test`
 e `flutter build apk --debug` a cada envio para `main`. Os logs ficam no
 artefato "logs" da execução. Enquanto o código não é compilado localmente, é o
 "compilador" do projeto: a primeira execução provavelmente trará erros a corrigir.
-O CI não assina nem publica nada.
+O CI também publica o APK de depuração como artefato "apk-debug" (14 dias) para
+instalar num aparelho. Não assina nem publica nada na loja.
 
 **D-20 — Apagar todos os dados (seção 14).** Em Configurações, exige digitar
 `APAGAR`. Remove grupos, contadores, sessões e eventos (`deleteAllData`, uma
@@ -114,5 +115,15 @@ registra só o tipo do erro, nunca nomes ou valores (CLAUDE.md).
 - **P-07** Política de privacidade (seção 14): a tela e o rascunho existem
   (D-21); falta revisão jurídica da BIMA TEC e preencher os `[CONFIRMAR]`
   (razão social, CNPJ, e-mail, data, trechos de anúncio e diagnóstico).
-- **P-08** `DropdownButtonFormField(value:)` pode avisar de depreciação em
-  versões novas do Flutter; trocar por `initialValue` se o analyze reclamar.
+- **P-08** *(resolvida)* `DropdownButtonFormField` já usa `initialValue`.
+- **P-09** O Drift gerou `sessions` e `count_events` **sem** `REFERENCES`
+  (confirmado pelo DDL no CI): não há chaves estrangeiras nem cascata no banco.
+  Mitigação: `deleteCounter` apaga eventos, sessões e contador numa transação
+  (RN-08), `deleteGroup` e `replaceAll` já eram explícitos. Corrigir a geração
+  das chaves antes do lançamento (hoje não há aparelho com dados, então mudar o
+  esquema v1 não exige migração) e então testar a cascata de verdade.
+- **P-10** 14 avisos `flutter/material.dart` obsoleto → pacote `material_ui`
+  (Flutter 3.47+). Só informativo; migrar quando o pacote estabilizar.
+- **P-11** Plugins `package_info_plus`, `share_plus` e `wakelock_plus` ainda aplicam
+  o Kotlin Gradle Plugin; o Flutter avisa que versões futuras vão falhar. Atualizar
+  os plugins quando houver versão compatível.
