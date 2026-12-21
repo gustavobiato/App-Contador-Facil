@@ -21,3 +21,6 @@ android/key.properties
 # Segredos — nunca versionar
 .env
 google-services.json
+
+# IDs do AdMob de produção (modelo: ads.local.env.example)
+ads.local.env

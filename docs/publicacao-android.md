@@ -65,9 +65,8 @@ não for necessário.
 ```bash
 flutter build appbundle --release                    # sem anúncios (teste fechado inicial)
 # com anúncios (só quando o app e o banner existirem no AdMob):
-ADMOB_APP_ID=ca-app-pub-XXXX~YYYY tool/patch_android_manifest.sh
-flutter build appbundle --release --dart-define=ADS_ENABLED=true \
-  --dart-define=ADMOB_BANNER_ID=ca-app-pub-XXXX/ZZZZ
+cp ads.local.env.example ads.local.env      # preencha com os IDs reais (fica fora do Git)
+tool/build_release_ads.sh                   # recusa IDs de teste e gera o .aab
 ```
 
 O arquivo sai em `build/app/outputs/bundle/release/app-release.aab`.
@@ -107,3 +106,21 @@ O Billing só funciona com o app instalado a partir do Play (faixa de teste inte
 - Antes de ligar: conferir na política de privacidade o trecho de anúncio
   marcado com `[CONFIRMAR]` e declarar o ID de publicidade na seção "Segurança
   dos dados" do Play Console.
+
+### Passo a passo no AdMob
+
+1. Entre em admob.google.com com uma conta Google e conclua o cadastro (país, fuso,
+   dados de pagamento e, mais tarde, o PIN de endereço enviado pelo Google).
+2. Apps › Adicionar app › Android. Se o app ainda não está na Play Store, escolha
+   "Não" e informe o nome; depois de publicar, vincule o app à ficha da loja.
+3. Dentro do app: Blocos de anúncios › Banner. Copie o **ID do app** (com `~`) e o
+   **ID do bloco** (com `/`) para `ads.local.env`.
+4. Em Privacidade e mensagens, crie a mensagem de consentimento (GDPR) para o app,
+   senão o formulário do UMP não aparece onde a lei exige.
+5. No Play Console, em Segurança dos dados e Conteúdo do app › ID de publicidade,
+   declare o uso de anúncios e do ID de publicidade.
+6. Para testar com IDs reais sem arriscar a conta, cadastre seu celular como
+   dispositivo de teste no AdMob. **Nunca toque nos seus próprios anúncios**: pode
+   suspender a conta.
+7. Blocos novos podem levar horas para começar a exibir; nos primeiros dias é normal
+   o banner não aparecer ou aparecer vazio.
