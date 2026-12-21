@@ -105,8 +105,22 @@ void main() {
   test('excluir contador apaga sessões e eventos em cascata (RN-08)', () async {
     final (s, _) = await repo.openOrStart(counter, engine);
     expect(await repo.counterHasHistory(counter.id), isTrue);
+
+    // Diagnóstico (só aparece no log): o que o SQLite sabe sobre as chaves.
+    final fk = await db.customSelect('PRAGMA foreign_keys').get();
+    final sessionsFk =
+        await db.customSelect("PRAGMA foreign_key_list('sessions')").get();
+    final eventsFk =
+        await db.customSelect("PRAGMA foreign_key_list('count_events')").get();
+    // ignore: avoid_print
+    print('DIAG foreign_keys=${fk.map((r) => r.data)} '
+        'sessions=${sessionsFk.map((r) => r.data)} '
+        'events=${eventsFk.map((r) => r.data)}');
+
     await repo.deleteCounter(counter.id);
     expect(await repo.events(s.id), isEmpty);
+    expect(await repo.counterHasHistory(counter.id), isFalse);
+    expect(await repo.watchActiveCounters().first, isEmpty);
   });
 
   test('10 mil eventos persistidos sem divergência', () async {

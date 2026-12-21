@@ -49,8 +49,24 @@ class CountingRepository {
       await (db.select(db.counters)..where((c) => c.id.equals(id))).getSingle());
 
   /// RN-08: a interface confirma antes; aqui só apaga (cascata nas sessões).
-  Future<void> deleteCounter(String counterId) =>
-      (db.delete(db.counters)..where((c) => c.id.equals(counterId))).go();
+  /// RN-08: apagar um contador apaga suas sessões e eventos. A exclusão é
+  /// explícita (numa transação) para não depender só do `ON DELETE CASCADE`.
+  Future<void> deleteCounter(String counterId) => db.transaction(() async {
+        final sessionIds = (await (db.select(db.sessions)
+                  ..where((s) => s.counterId.equals(counterId)))
+                .get())
+            .map((s) => s.id)
+            .toList();
+        if (sessionIds.isNotEmpty) {
+          await (db.delete(db.countEvents)
+                ..where((e) => e.sessionId.isIn(sessionIds)))
+              .go();
+          await (db.delete(db.sessions)
+                ..where((s) => s.counterId.equals(counterId)))
+              .go();
+        }
+        await (db.delete(db.counters)..where((c) => c.id.equals(counterId))).go();
+      });
 
   Future<bool> counterHasHistory(String counterId) async {
     final q = db.select(db.sessions)
