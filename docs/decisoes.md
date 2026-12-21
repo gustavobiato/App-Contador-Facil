@@ -168,7 +168,7 @@ registra só o tipo do erro, nunca nomes ou valores (CLAUDE.md).
 - **P-06** Confirmar o preço do Pro (R$ 9,90 é sugestão) antes de criar o produto.
 - **P-07** Política de privacidade (seção 14): a tela e o rascunho existem
   (D-21); falta revisão jurídica e preencher os `[CONFIRMAR]`
-  (nome/razão social e CNPJ, data, trechos de anúncio e diagnóstico). O e-mail
+  (nome/razão social e CNPJ, data, público-alvo e se a versão publicada tem anúncios; os trechos de consentimento, compra e diagnóstico já descrevem o app atual). O e-mail
   de contato já está preenchido.
 - **P-08** *(resolvida)* `DropdownButtonFormField` já usa `initialValue`.
 - **P-09** *(corrigida, a confirmar no CI)* O Drift não gerou `REFERENCES` com

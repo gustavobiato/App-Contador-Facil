@@ -25,19 +25,23 @@ A exportação em CSV e o backup são iniciados por você. O arquivo é entregue
 
 ## Publicidade
 
-[CONFIRMAR conforme a versão publicada] A versão gratuita pode exibir banners do Google AdMob apenas na tela inicial e nas configurações. Nunca há anúncios na tela de contagem nem durante uma sessão ativa. O SDK de anúncios pode tratar identificadores do dispositivo, como o ID de publicidade, e dados de interação para exibir e medir anúncios, conforme as políticas do Google. Onde a lei exige, pedimos seu consentimento. A versão Pro não solicita nem exibe anúncios. Você pode redefinir ou limitar o ID de publicidade nas configurações do Android.
+[CONFIRMAR conforme a versão publicada: a primeira versão pode sair sem anúncios, e então esta seção deve dizer isso] A versão gratuita pode exibir banners do Google AdMob apenas na tela inicial e nas configurações. Nunca há anúncios na tela de contagem nem durante uma sessão ativa, e não há anúncios em tela cheia nem em troca de recompensa. O SDK de anúncios pode tratar identificadores do dispositivo, como o ID de publicidade, e dados de interação para exibir e medir anúncios, conforme as políticas do Google.
+
+Onde a lei exige (por exemplo, no Espaço Econômico Europeu e no Reino Unido), o app mostra um formulário de consentimento do Google ao ser aberto, antes de qualquer anúncio. Você pode rever sua escolha a qualquer momento em Configurações › Opções de privacidade dos anúncios, quando essa opção aparece. Você também pode redefinir ou limitar o ID de publicidade nas configurações do Android.
+
+A versão Pro não pede consentimento, não carrega o SDK de anúncios e não exibe anúncios.
 
 ## Compras
 
-A compra do Pro é feita pelo Google Play. Nós não recebemos dados do seu cartão nem do seu pagamento. O app guarda apenas a informação de que a compra Pro existe, para funcionar sem internet.
+A compra do Pro é feita pelo Google Play. Nós não recebemos dados do seu cartão nem do seu pagamento. O app guarda no aparelho apenas a informação de que a compra Pro existe, para funcionar sem internet. Quando há internet, o app consulta o Google Play ao ser aberto para confirmar que a compra continua valendo; se ela tiver sido reembolsada ou estornada, o Pro deixa de valer no aparelho. Essa consulta não envia nomes de contadores nem o conteúdo da sua contagem.
 
 ## Diagnóstico
 
-[CONFIRMAR conforme a versão publicada] O app não envia relatórios de falhas por padrão. Se um relatório de falhas for adicionado, ele só será enviado com o seu consentimento e não conterá nomes de contadores nem o conteúdo da sua contagem.
+O app não envia relatórios de falhas nem dados de uso. Se isso mudar no futuro, só será feito com o seu consentimento e sem nomes de contadores nem o conteúdo da sua contagem, e esta política será atualizada antes.
 
 ## Permissões
 
-O app usa a internet somente para anúncios, compras e diagnóstico consentido. Ele não usa câmera, microfone, localização, contatos, telefone nem acesso amplo ao armazenamento.
+O app usa a internet somente para anúncios (quando ligados), consentimento de anúncios e compras, incluindo a confirmação da compra Pro. Ele não usa câmera, microfone, localização, contatos, telefone nem acesso amplo ao armazenamento.
 
 ## Seus direitos
 

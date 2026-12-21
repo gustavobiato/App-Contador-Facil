@@ -104,6 +104,6 @@ O Billing só funciona com o app instalado a partir do Play (faixa de teste inte
   não é mostrado. Com a versão Pro também não.
 - Se o consentimento for exigido (UE, Reino Unido), o formulário aparece ao abrir
   o app e as Configurações ganham "Opções de privacidade dos anúncios".
-- Antes de ligar: preencher na política de privacidade os trechos de anúncio
-  marcados com `[CONFIRMAR]` e declarar o ID de publicidade na seção "Segurança
+- Antes de ligar: conferir na política de privacidade o trecho de anúncio
+  marcado com `[CONFIRMAR]` e declarar o ID de publicidade na seção "Segurança
   dos dados" do Play Console.
