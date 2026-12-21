@@ -276,7 +276,12 @@ void main() {
 
       final env = await open(tester);
       await tapAndSettle(tester, find.text('+1'));
-      expect(tester.takeException(), isNull);
+      final error = tester.takeException();
+      expect(
+        error,
+        isNull,
+        reason: error is FlutterError ? error.toStringDeep() : '$error',
+      );
       await env.close(tester);
     });
   });

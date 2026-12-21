@@ -260,20 +260,33 @@ class _StatusBar extends StatelessWidget {
             : c.locked
                 ? Icons.lock
                 : Icons.fiber_manual_record;
+    // Wrap em vez de Row: com fonte grande do sistema os blocos passam para a
+    // linha de baixo em vez de estourar a tela.
     return Padding(
       padding: const EdgeInsets.all(12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        runSpacing: 4,
         children: [
-          Icon(icon, size: 18),
-          const SizedBox(width: 6),
-          Text(label),
-          if (c.session?.auditable ?? false) ...[
-            const SizedBox(width: 12),
-            const Icon(Icons.history, size: 18),
-            const SizedBox(width: 4),
-            const Text('Auditável'),
-          ],
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18),
+              const SizedBox(width: 6),
+              Flexible(child: Text(label)),
+            ],
+          ),
+          if (c.session?.auditable ?? false)
+            const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.history, size: 18),
+                SizedBox(width: 4),
+                Flexible(child: Text('Auditável')),
+              ],
+            ),
         ],
       ),
     );
