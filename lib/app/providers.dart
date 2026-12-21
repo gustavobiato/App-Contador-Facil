@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../data/ads_consent_service.dart';
 import '../data/counting_repository.dart';
 import '../data/database.dart';
 import '../data/play_purchase_service.dart';
@@ -93,12 +94,46 @@ final productProvider = FutureProvider<ProductInfo?>(
   (ref) => ref.watch(purchaseServiceProvider).loadProduct(),
 );
 
-/// Anúncios ficam desligados até a integração do AdMob e do consentimento.
-/// Ligar com `--dart-define=ADS_ENABLED=true` (não no teste fechado inicial).
+/// Anúncios ficam desligados por padrão (teste fechado inicial, seção 11.1).
+/// Ligar com `--dart-define=ADS_ENABLED=true`.
 const adsEnabled = bool.fromEnvironment('ADS_ENABLED');
 
-/// Vira `true` quando o formulário de consentimento (UMP) estiver integrado.
-final adsConsentReadyProvider = Provider<bool>((ref) => false);
+/// Unidade de banner. O padrão é a unidade de TESTE do Google; a de produção
+/// entra só na compilação: `--dart-define=ADMOB_BANNER_ID=ca-app-pub-.../...`
+/// (nunca no Git).
+const adBannerUnitId = String.fromEnvironment(
+  'ADMOB_BANNER_ID',
+  defaultValue: 'ca-app-pub-3940256099942544/6300978111',
+);
+
+final adsEnabledProvider = Provider<bool>((ref) => adsEnabled);
+final adBannerUnitIdProvider = Provider<String>((ref) => adBannerUnitId);
+
+final adsConsentServiceProvider =
+    Provider<AdsConsentService>((ref) => const AdMobConsentService());
+
+/// Consentimento (UMP) + início do SDK. Só roda com anúncios ligados e fora do
+/// Pro; quem é Pro nunca vê o formulário. Começa quando a Início pergunta pela
+/// primeira vez (o app sempre abre nela, nunca na contagem).
+final adsConsentProvider = FutureProvider<bool>((ref) async {
+  if (!ref.watch(adsEnabledProvider)) return false;
+  // Espera o estado da compra carregar para não incomodar quem já é Pro.
+  await ref.watch(purchaseStateProvider.future);
+  if (ref.read(isProProvider)) return false;
+  return ref.read(adsConsentServiceProvider).prepare();
+});
+
+/// `true` quando o consentimento foi resolvido e o SDK já pode pedir anúncio.
+final adsConsentReadyProvider = Provider<bool>(
+  (ref) => ref.watch(adsConsentProvider).valueOrNull ?? false,
+);
+
+/// Mostra "Opções de privacidade dos anúncios" nas Configurações quando o UMP
+/// exige esse atalho.
+final adsPrivacyOptionsProvider = FutureProvider<bool>((ref) async {
+  if (!await ref.watch(adsConsentProvider.future)) return false;
+  return ref.read(adsConsentServiceProvider).privacyOptionsRequired();
+});
 
 final groupsProvider = StreamProvider<List<CounterGroup>>(
   (ref) => ref.watch(repositoryProvider).watchGroups(),

@@ -3,6 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../domain/ad_policy.dart';
+import 'ad_banner.dart';
+
+/// Quem desenha o banner. Trocável nos testes de tela, que não têm o plugin.
+final adBannerBuilderProvider = Provider<WidgetBuilder>(
+  (ref) => (context) => const AdBanner(),
+);
 
 /// Único ponto de entrada de banner no app. Pergunta à [AdPolicy] e não
 /// desenha nada quando não pode: Pro, build sem anúncios, consentimento
@@ -19,18 +25,10 @@ class AdSlot extends ConsumerWidget {
     final allowed = AdPolicy.allowsBanner(
       surface: surface,
       isPro: ref.watch(isProProvider),
-      adsEnabled: adsEnabled,
+      adsEnabled: ref.watch(adsEnabledProvider),
       consentReady: ref.watch(adsConsentReadyProvider),
     );
     if (!allowed) return const SizedBox.shrink();
-    // TODO(etapa 5): trocar pelo BannerAd do google_mobile_ads.
-    return SafeArea(
-      child: Container(
-        height: 50,
-        alignment: Alignment.center,
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Text('Anúncio'),
-      ),
-    );
+    return ref.watch(adBannerBuilderProvider)(context);
   }
 }

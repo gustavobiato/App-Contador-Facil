@@ -14,8 +14,8 @@ confiável, desfazer e exportação CSV, **sem anúncios durante a sessão ativa
 Esboço das etapas 1 a 4 do roadmap: domínio com testes, banco Drift com teste
 de integração, telas de Início, Contagem, Histórico, Resumo da sessão e
 Configurações (tema, volume, tela ativa, backup e restauração), grupos de
-contadores, boas-vindas, tela Pro e regra de anúncios (compra e AdMob ainda simulados).
-**O CI está verde (análise, 75 testes, APK de depuração), mas o código ainda não foi compilado localmente nem testado num aparelho.** O GitHub Actions (`.github/workflows/ci.yml`) roda `build_runner`, `flutter analyze`, `flutter test` e `flutter build apk --debug` a cada envio; veja o resultado na aba *Actions* e baixe o APK no artefato `apk-debug`.
+contadores, boas-vindas, tela Pro e regra de anúncios (compra pelo Google Play; AdMob e consentimento integrados, desligados por padrão).
+**O CI está verde (análise, mais de 110 testes, APK de depuração), mas o código ainda não foi compilado localmente nem testado num aparelho.** O GitHub Actions (`.github/workflows/ci.yml`) roda `build_runner`, `flutter analyze`, `flutter test` e `flutter build apk --debug` a cada envio; veja o resultado na aba *Actions* e baixe o APK no artefato `apk-debug`.
 Ver [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Primeiros passos

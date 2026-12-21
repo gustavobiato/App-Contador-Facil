@@ -109,6 +109,17 @@ disposed", achado pelos testes de tela no CI). Agora `confirmByTyping` e
 `askText` (`lib/features/common/text_dialogs.dart`) guardam o controlador num
 `State`, com teste de regressão.
 
+**D-27 — AdMob e consentimento (UMP) atrás de `AdsConsentService`.**
+`AdMobConsentService` pede o consentimento a cada abertura, mostra o formulário
+só se for exigido e só então inicia o SDK (`MobileAds.initialize`). Quem é Pro
+nunca vê o formulário nem carrega o SDK. O `AdSlot` continua sendo o único
+ponto de banner (RN-10) e usa o `AdBanner` (320x50), que não ocupa espaço
+enquanto não carrega. Quando o UMP exige, as Configurações mostram "Opções de
+privacidade dos anúncios". Os IDs padrão são os de TESTE do Google; os reais
+entram só na compilação (`ADMOB_APP_ID` no manifesto, `ADMOB_BANNER_ID` no
+Dart) e não vão para o Git. Como `android/` é gerado no CI,
+`tool/patch_android_manifest.sh` acrescenta o ID do app e a permissão INTERNET.
+
 **D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
 
 **D-19 — Verificação por CI (verde desde `eddcf6b`).** `.github/workflows/ci.yml` gera a pasta `android/`

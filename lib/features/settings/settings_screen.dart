@@ -123,6 +123,14 @@ class SettingsScreen extends ConsumerWidget {
               builder: (_) => const PrivacyScreen(),
             )),
           ),
+          if (ref.watch(adsPrivacyOptionsProvider).valueOrNull ?? false)
+            ListTile(
+              leading: const Icon(Icons.tune),
+              title: const Text('Opções de privacidade dos anúncios'),
+              subtitle: const Text('Rever o consentimento para anúncios'),
+              onTap: () =>
+                  ref.read(adsConsentServiceProvider).showPrivacyOptions(),
+            ),
           const ListTile(
             leading: Icon(Icons.lock_outline),
             title: Text('Seus dados ficam no aparelho'),

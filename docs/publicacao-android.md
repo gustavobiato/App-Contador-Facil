@@ -64,7 +64,10 @@ não for necessário.
 
 ```bash
 flutter build appbundle --release                    # sem anúncios (teste fechado inicial)
-flutter build appbundle --release --dart-define=ADS_ENABLED=true   # só quando AdMob estiver pronto
+# com anúncios (só quando o app e o banner existirem no AdMob):
+ADMOB_APP_ID=ca-app-pub-XXXX~YYYY tool/patch_android_manifest.sh
+flutter build appbundle --release --dart-define=ADS_ENABLED=true \
+  --dart-define=ADMOB_BANNER_ID=ca-app-pub-XXXX/ZZZZ
 ```
 
 O arquivo sai em `build/app/outputs/bundle/release/app-release.aab`.
@@ -89,3 +92,18 @@ O Billing só funciona com o app instalado a partir do Play (faixa de teste inte
    ser com `--dart-define=BILLING_ENABLED=true`.
 4. Cenários: comprar, cancelar no diálogo, comprar de novo (já possui), desinstalar e
    reinstalar → "Restaurar compra", e (com cartão de teste lento) pagamento pendente.
+
+## Anúncios (AdMob)
+
+- O padrão do projeto usa os IDs de **teste** do Google, no manifesto e no Dart.
+  Nunca publique com eles: o AdMob não paga anúncio de teste.
+- Os IDs reais ficam só na sua máquina (variável de ambiente e `--dart-define`),
+  não no Git. O `tool/patch_android_manifest.sh` troca o ID do app no manifesto
+  e garante a permissão `INTERNET`.
+- Sem `ADS_ENABLED=true` nenhum anúncio aparece e o formulário de consentimento
+  não é mostrado. Com a versão Pro também não.
+- Se o consentimento for exigido (UE, Reino Unido), o formulário aparece ao abrir
+  o app e as Configurações ganham "Opções de privacidade dos anúncios".
+- Antes de ligar: preencher na política de privacidade os trechos de anúncio
+  marcados com `[CONFIRMAR]` e declarar o ID de publicidade na seção "Segurança
+  dos dados" do Play Console.

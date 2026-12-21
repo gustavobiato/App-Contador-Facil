@@ -45,6 +45,10 @@ jobs:
             cp -r /tmp/scaffold/android ./android
           fi
 
+      # AdMob exige o ID do app no manifesto (padrão: ID de teste do Google).
+      - name: Ajustar o manifesto (AdMob e INTERNET)
+        run: tool/patch_android_manifest.sh
+
       - name: Dependências
         run: flutter pub get
 

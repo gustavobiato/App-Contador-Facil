@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:contador_facil/app/platform_services.dart';
 import 'package:contador_facil/app/providers.dart';
+import 'package:contador_facil/data/ads_consent_service.dart';
 import 'package:contador_facil/data/counting_repository.dart';
 import 'package:contador_facil/data/database.dart';
 import 'package:contador_facil/domain/app_settings.dart';
@@ -20,6 +21,28 @@ class FakeScreenAwake implements ScreenAwake {
 
   @override
   Future<void> disable() async => disabled++;
+}
+
+/// Consentimento de anúncios falso: só conta as chamadas.
+class FakeAdsConsent implements AdsConsentService {
+  FakeAdsConsent({this.canRequest = true, this.optionsRequired = false});
+
+  final bool canRequest;
+  final bool optionsRequired;
+  int prepared = 0;
+  int optionsShown = 0;
+
+  @override
+  Future<bool> prepare() async {
+    prepared++;
+    return canRequest;
+  }
+
+  @override
+  Future<bool> privacyOptionsRequired() async => optionsRequired;
+
+  @override
+  Future<void> showPrivacyOptions() async => optionsShown++;
 }
 
 /// Banco real em memória + plugins falsos para testar telas.
@@ -62,6 +85,7 @@ Widget appFor(
   Widget home, {
   AppSettings settings = const AppSettings(),
   bool isPro = false,
+  List<Override> overrides = const [],
 }) {
   return ProviderScope(
     overrides: [
@@ -70,6 +94,7 @@ Widget appFor(
       backupPickerProvider.overrideWithValue(() async => env.pickedFile),
       currentSettingsProvider.overrideWithValue(settings),
       isProProvider.overrideWithValue(isPro),
+      ...overrides,
     ],
     child: MaterialApp(home: home),
   );
