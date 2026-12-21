@@ -33,11 +33,10 @@ zero é recusado (`allowNegative = false` no motor). Ver pendência P-01.
 `SALDO_FINAL`. Campos que começam com `= + - @` recebem `'` para evitar injeção
 de fórmula em planilhas.
 
-**D-08 — Identificadores:** desenvolvedor GBIATO_DEV (contato
-`gustavobiato@gmail.com`). `applicationId` **`dev.gbiato.contador_facil`**
-(`flutter create --org dev.gbiato`; domínio em minúsculas, sem `_` no prefixo,
-que o Android não aceita como convenção). Nome do pacote Dart `contador_facil`.
-**Imutável depois da primeira publicação.**
+**D-08 — Identificadores:** marca **BiaTec**, contato `gustavobiato@gmail.com`.
+`applicationId` **`br.com.biatec.contador_facil`** (`flutter create --org br.com.biatec`;
+o prefixo não precisa ser um domínio registrado, só único na Play Store).
+Nome do pacote Dart `contador_facil`. **Imutável depois da primeira publicação.**
 
 **D-09 — Limite de 30 sessões (grátis) oculta, não apaga.** Sessões antigas
 ficam no banco; ao comprar o Pro, reaparecem. Evita perda de dados.
@@ -121,10 +120,10 @@ registra só o tipo do erro, nunca nomes ou valores (CLAUDE.md).
 - **P-03** Confirmação reforçada do zerar: o esboço exige digitar `ZERAR`.
   Alternativa: manter pressionado 2 s. Testar com usuários no teste interno.
 - **P-04** Sessão pausada aceita desfazer? Hoje: não (só sessão ativa conta).
-- **P-05** *(decidida, confirmar)* Identidade GBIATO_DEV → `dev.gbiato.contador_facil`
-  (D-08). Confirmar antes do primeiro envio ao Play Console se a marca "BIMA TEC"
-  continua como nome do produto/editor ou se tudo passa a ser GBIATO_DEV: afeta
-  a ficha da loja e a política de privacidade.
+- **P-05** *(decidida, confirmar)* Marca BiaTec → `br.com.biatec.contador_facil` (D-08).
+  Confirmar antes do primeiro envio ao Play Console: nome do editor na conta (aparece
+  na ficha da loja), se o produto sai como "BiaTec" ou continua "BIMA TEC", e que
+  não há marca ou app homônimo. Afeta a ficha e a política de privacidade.
 - **P-06** Confirmar o preço do Pro (R$ 9,90 é sugestão) antes de criar o produto.
 - **P-07** Política de privacidade (seção 14): a tela e o rascunho existem
   (D-21); falta revisão jurídica e preencher os `[CONFIRMAR]`

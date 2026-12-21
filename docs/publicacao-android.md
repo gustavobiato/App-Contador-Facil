@@ -5,7 +5,7 @@ Passos para sair do esboço até um pacote publicável. Valores marcados com
 
 ## 1. Identidade do app
 
-- `applicationId`: `dev.gbiato.contador_facil` (D-08, domínio GBIATO_DEV).
+- `applicationId`: `br.com.biatec.contador_facil` (D-08, marca BiaTec).
   **Não muda depois de publicar.** Confirmar P-05 antes do primeiro envio.
 - Nome exibido: `Contador Fácil` (em `android/app/src/main/AndroidManifest.xml`, `android:label`).
 - Versão: `version: 0.1.0+1` em `pubspec.yaml`; o número depois do `+` (versionCode)
