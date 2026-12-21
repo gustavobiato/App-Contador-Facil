@@ -3,6 +3,7 @@ import 'package:contador_facil/domain/ad_policy.dart';
 import 'package:contador_facil/features/ads/ad_slot.dart';
 import 'package:contador_facil/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_support.dart';
