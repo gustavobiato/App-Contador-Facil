@@ -26,6 +26,7 @@ class CountingController extends ChangeNotifier {
   bool locked = false;
 
   Future<void> _queue = Future.value();
+  bool _disposed = false;
 
   bool get ready => session != null;
   int get balance => session?.currentBalance ?? 0;
@@ -44,7 +45,17 @@ class CountingController extends ChangeNotifier {
   Future<bool> send(CountCommand command) {
     final completer = Completer<bool>();
     _queue = _queue.then((_) async {
-      completer.complete(await _apply(command));
+      // Falha inesperada (ex.: erro de disco) não pode travar a fila: quem
+      // chamou recebe `false` e os próximos comandos continuam funcionando.
+      try {
+        completer.complete(await _apply(command));
+      } catch (e, st) {
+        lastError = 'Não foi possível gravar. Tente de novo.';
+        if (!_disposed) notifyListeners();
+        // Sem conteúdo do usuário no diagnóstico: só o tipo do erro.
+        debugPrint('Falha ao aplicar comando: ${e.runtimeType}\n$st');
+        completer.complete(false);
+      }
     });
     return completer.future;
   }
@@ -61,11 +72,11 @@ class CountingController extends ChangeNotifier {
       ];
       session = plan.session;
       lastError = null;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
       return true;
     } on DomainException catch (e) {
       lastError = e.message;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
       return false;
     } on StaleSessionException {
       await load();
@@ -85,5 +96,11 @@ class CountingController extends ChangeNotifier {
     events = const [];
     notifyListeners();
     await load();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

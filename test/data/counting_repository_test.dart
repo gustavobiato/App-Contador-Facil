@@ -175,4 +175,19 @@ void main() {
     expect(free.source, isNull);
     expect(free.verifiedAt, isNull);
   });
+
+  test('apagar todos os dados limpa a contagem e mantém configurações',
+      () async {
+    final settings = SettingsRepository(db);
+    await settings.savePurchase(
+        PurchaseState.pro(source: 'play', at: DateTime.utc(2026, 12, 20)));
+    await repo.openOrStart(counter, engine);
+
+    await repo.deleteAllData();
+
+    expect(await repo.watchActiveCounters().first, isEmpty);
+    expect(await repo.watchGroups().first, isEmpty);
+    expect(await repo.openSession(counter.id), isNull);
+    expect((await settings.watchPurchase().first).isPro, isTrue);
+  });
 }

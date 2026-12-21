@@ -79,6 +79,26 @@ depois).
 
 **D-18 — Boas-vindas** aparece uma vez (`welcome_seen` nas configurações).
 
+**D-19 — Verificação por CI.** `.github/workflows/ci.yml` gera a pasta `android/`
+num diretório temporário, roda `build_runner`, `flutter analyze`, `flutter test`
+e `flutter build apk --debug` a cada envio para `main`. Os logs ficam no
+artefato "logs" da execução. Enquanto o código não é compilado localmente, é o
+"compilador" do projeto: a primeira execução provavelmente trará erros a corrigir.
+O CI não assina nem publica nada.
+
+**D-20 — Apagar todos os dados (seção 14).** Em Configurações, exige digitar
+`APAGAR`. Remove grupos, contadores, sessões e eventos (`deleteAllData`, uma
+transação). Mantém configurações e o estado Pro: compra não é "dado de contagem"
+e a fonte da verdade é a loja.
+
+**D-21 — Política de privacidade no app.** Texto em `assets/politica_privacidade.md`,
+exibido por `PrivacyScreen` com um leitor de Markdown mínimo (`SimpleMarkdown`),
+sem dependência nova. O texto atual é **rascunho** com marcas `[CONFIRMAR]`.
+
+**D-22 — Controlador de contagem:** uma falha inesperada na gravação devolve
+`false`, mostra mensagem genérica e não trava a fila de comandos; o diagnóstico
+registra só o tipo do erro, nunca nomes ou valores (CLAUDE.md).
+
 ## Pendências (decidir antes da etapa 3)
 
 - **P-01** Permitir saldo negativo por contador (útil para "saídas")? Hoje: não.
@@ -91,7 +111,8 @@ depois).
 - **P-05** Domínio `bimatec.com.br` registrado em nome da BIMA TEC? Requisito para
   fixar o `applicationId` (imutável após publicação).
 - **P-06** Confirmar o preço do Pro (R$ 9,90 é sugestão) antes de criar o produto.
-- **P-07** Política de privacidade dentro do app (seção 14): precisa do texto
-  jurídico final da BIMA TEC; ainda não existe tela.
+- **P-07** Política de privacidade (seção 14): a tela e o rascunho existem
+  (D-21); falta revisão jurídica da BIMA TEC e preencher os `[CONFIRMAR]`
+  (razão social, CNPJ, e-mail, data, trechos de anúncio e diagnóstico).
 - **P-08** `DropdownButtonFormField(value:)` pode avisar de depreciação em
   versões novas do Flutter; trocar por `initialValue` se o analyze reclamar.

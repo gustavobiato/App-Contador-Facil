@@ -7,19 +7,21 @@
 | 3. Experiência | Volume, som, vibração, bloqueio, tela ativa, histórico | 2–3 dias | **esboçado**: configurações, formulário completo, histórico e resumo; grupos (RF-10) esboçados; falta validar volume em aparelho (P-02) |
 | 4. Dados | CSV, backup, restauração, migrações | 2 dias | **esboçado**: CSV e backup compartilháveis, restauração validada; falta teste de migração (só existe v1) |
 | 5. Monetização | Billing, restauração, anúncios controlados | 1–2 dias | — |
-| 6. Qualidade | Testes, acessibilidade, política, página da loja | 2–3 dias | — |
-| 7. Teste interno | 3–5 pessoas | 2–3 dias | — |
-| 8. Teste fechado | 18 convidados, 14 dias | 14 dias | — |
+| 6. Qualidade | Testes, acessibilidade, política, página da loja | 2–3 dias | **parcial**: CI, testes do controlador, política (rascunho) e apagar dados prontos; textos da loja em `docs/`; falta acessibilidade e testes de widget |
+| 7. Teste interno | 3–5 pessoas | 2–3 dias | roteiro em [`docs/teste-fechado.md`](teste-fechado.md) |
+| 8. Teste fechado | 18 convidados, 14 dias | 14 dias | roteiro em [`docs/teste-fechado.md`](teste-fechado.md) |
 | 9. Produção | Revisão Google | até ~7 dias | — |
 
 ## Próximos passos imediatos
 
-- [ ] `flutter create` + ajustar `applicationId` (README)
+- [ ] Ver a primeira execução do CI (aba Actions do GitHub) e corrigir o que ela apontar — substitui, por ora, compilar localmente
+- [ ] `flutter create` + ajustar `applicationId` (README e [`docs/publicacao-android.md`](publicacao-android.md))
 - [ ] `build_runner`, `flutter analyze` e `flutter test` limpos (código ainda não compilado)
 - [ ] Validar botões de volume em aparelho real (P-02)
 - [ ] Teste manual: fechar o app logo após um toque e reabrir (RN-07)
 - [ ] Testes de widget das telas críticas (contagem, zerar, restaurar) — exigem simular o plugin de tela ligada
 - [ ] Billing real com `in_app_purchase` (produto `contador_facil_pro_lifetime`, conta de teste)
 - [ ] AdMob + consentimento UMP, só depois do teste fechado inicial; ids em arquivo fora do Git
-- [ ] Tela de política de privacidade (P-07)
+- [x] Tela de política de privacidade (rascunho; falta revisão jurídica — P-07)
+- [x] Apagar todos os dados (seção 14)
 - [ ] Teste de migração quando existir esquema v2

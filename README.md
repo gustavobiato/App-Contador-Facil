@@ -15,7 +15,7 @@ Esboço das etapas 1 a 4 do roadmap: domínio com testes, banco Drift com teste
 de integração, telas de Início, Contagem, Histórico, Resumo da sessão e
 Configurações (tema, volume, tela ativa, backup e restauração), grupos de
 contadores, boas-vindas, tela Pro e regra de anúncios (compra e AdMob ainda simulados).
-**O código ainda não foi compilado** — rode `flutter analyze` e `flutter test`.
+**O código ainda não foi compilado localmente.** O GitHub Actions (`.github/workflows/ci.yml`) roda `build_runner`, `flutter analyze`, `flutter test` e `flutter build apk --debug` a cada envio; veja o resultado na aba *Actions*.
 Ver [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Primeiros passos
@@ -50,6 +50,9 @@ lib/
   app/         MaterialApp, tema, injeção de dependências
 test/domain/   testes unitários das regras (RN-01 a RN-09), resumo e backup
 test/data/     integração com SQLite em memória
+test/features/ controlador da tela de contagem
+test/policy/   regras de código (sem anúncios na contagem)
+assets/        política de privacidade (rascunho)
 docs/          escopo do MVP, decisões técnicas, roadmap
 ```
 
@@ -58,3 +61,6 @@ docs/          escopo do MVP, decisões técnicas, roadmap
 - [`docs/escopo-mvp.md`](docs/escopo-mvp.md): requisitos RF/RN resumidos da proposta v2.0
 - [`docs/decisoes.md`](docs/decisoes.md): decisões técnicas e pontos em aberto
 - [`docs/roadmap.md`](docs/roadmap.md): etapas e checklist
+- [`docs/publicacao-android.md`](docs/publicacao-android.md): `applicationId`, manifesto, assinatura e AAB
+- [`docs/play-store.md`](docs/play-store.md): textos da ficha, segurança dos dados, classificação
+- [`docs/teste-fechado.md`](docs/teste-fechado.md): roteiro dos testes interno e fechado

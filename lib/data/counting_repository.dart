@@ -189,6 +189,15 @@ class CountingRepository {
         });
       });
 
+  /// Apaga contadores, grupos, sessões e eventos (seção 14: "excluir todos os
+  /// dados locais"). Configurações e estado Pro ficam: não são dados de contagem.
+  Future<void> deleteAllData() => replaceAll(const BackupData(
+        groups: [],
+        counters: [],
+        sessions: [],
+        events: [],
+      ));
+
   // ---------- Mapeamento ----------
 
   CounterGroup _group(CounterGroupRow r) => CounterGroup(

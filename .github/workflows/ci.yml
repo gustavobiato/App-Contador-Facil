@@ -1,0 +1,76 @@
+name: CI
+
+# Compila, analisa e testa o app a cada envio. Serve como "compilador" enquanto
+# o desenvolvedor não tem o Flutter instalado: o resultado fica na aba Actions
+# e os logs ficam anexados à execução (artefato "logs").
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Versões
+        run: |
+          flutter --version
+          dart --version
+
+      # O repositório ainda não versiona a pasta android/. Gera num diretório
+      # temporário e copia só ela, sem tocar em lib/, test/ ou pubspec.yaml.
+      - name: Gerar a plataforma Android
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org br.com.bimatec \
+              --project-name contador_facil /tmp/scaffold
+            cp -r /tmp/scaffold/android ./android
+          fi
+
+      - name: Dependências
+        run: flutter pub get
+
+      - name: SQLite do sistema (testes de banco)
+        run: sudo apt-get update -y && sudo apt-get install -y libsqlite3-dev
+
+      - name: Gerar código do Drift
+        run: dart run build_runner build --delete-conflicting-outputs 2>&1 | tee build_runner.log
+
+      - name: Análise estática
+        run: flutter analyze --no-fatal-infos 2>&1 | tee analyze.log
+
+      - name: Testes
+        run: flutter test --reporter expanded 2>&1 | tee test.log
+
+      - name: Compilar APK de depuração
+        run: flutter build apk --debug 2>&1 | tee build_apk.log
+
+      - name: Anexar logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            build_runner.log
+            analyze.log
+            test.log
+            build_apk.log
+          if-no-files-found: ignore
