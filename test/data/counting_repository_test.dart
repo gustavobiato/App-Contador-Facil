@@ -112,6 +112,11 @@ void main() {
         await db.customSelect("PRAGMA foreign_key_list('sessions')").get();
     final eventsFk =
         await db.customSelect("PRAGMA foreign_key_list('count_events')").get();
+    final ddl = await db
+        .customSelect("SELECT sql FROM sqlite_master WHERE name IN ('sessions','count_events')")
+        .get();
+    // ignore: avoid_print
+    print('DDL ${ddl.map((r) => r.data['sql'])}');
     // ignore: avoid_print
     print('DIAG foreign_keys=${fk.map((r) => r.data)} '
         'sessions=${sessionsFk.map((r) => r.data)} '
